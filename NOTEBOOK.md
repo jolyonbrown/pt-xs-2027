@@ -1,0 +1,132 @@
+# Lab notebook
+
+Append only: entries are not rewritten when later ones prove them wrong; the correction gets its
+own entry. "Emulator" always means VICE 3.7.1 `x64sc`, PAL, 6569R3. Nothing here has run on a real
+C64 unless an entry says so.
+
+## 2026-12-24 — Session 1: building the lab
+
+### 1. What we started from
+- Asked the NetHack C64 session first. Its answer: `nethack64/build/oscar64-lessons-for-demo-lab-2026-12-24.md`.
+  Compiler here: Oscar64 v1.32.273 + the port's 131 patches (`oscar64`), and the plain release
+  (`oscar64-plain`) to tell our bugs from upstream's.
+- **Correction to the project brief:** the port's compiler fixes have *not* gone upstream. They are
+  on hold by Jolyon's decision of 2026-11-15 (17 drafts in the fork, no PRs or issues at
+  `drmortalwombat/oscar64`; the port session checked with `gh` today). Any write-up must say so.
+- The port's advice was to write raster code in `__asm`, because volatile accesses are unreliable in
+  native code. We are not following it: whether C can do this is the bet being tested.
+
+### 2. Blindness between catalogue and search
+- The catalogue of known tricks is written by a separate agent into `quarantine/`. The search agent
+  must not read it. The session writing the search proposal has not read it either.
+- Limit of this: every model involved has C64 literature in its training data. "Blind" here means
+  "was not shown", not "does not know".
+
+### 3. The emulator starts as the wrong chip
+- `x64sc` 3.7.1 defaults to an **8565**. The lab forces `-model c64` (6569R3) and refuses a run whose
+  log does not show that chip.
+- `-console` needs no X server and gives the same exit screenshot, byte for byte, as Xvfb.
+
+### 4. Dead end: Display Get gave believable, wrong data
+- First version read frames with the binary monitor's Display Get. 60 frames, all hashes identical,
+  two runs identical: it looked like a perfectly deterministic lab. It was returning **an all-black
+  buffer**. What gave it away: two unrelated programs had the same hash.
+- First guess (warp mode skips drawing; the manual says 1/10 refresh) was wrong: same without warp.
+- Bisected: `-VICIIborders 2` makes Display Get return zeros. The other border modes return a cropped
+  picture, shifted by a row in modes 0 and 1. It also sends 4 bytes fewer than it announces.
+- Fix: the text monitor's `screenshot`, 4-bit BMP. 0 pixels differ from the exit screenshot, and every
+  frame is drawn even in warp mode. About 4 ms per frame.
+- Second trap on the way: the text monitor drops the second of two lines sent in one packet. That
+  hung a test for its whole timeout.
+- Lesson, now `lab/selftest.py`: a determinism check passes on garbage. Test with a program whose
+  picture has to change.
+
+### 5. Whose cycle numbers?
+- VICE's monitor and Bauer's article do not obviously agree, so it was measured
+  (`calib/check_cycle_ref.py`): read `$D012` at all 63 positions and see where the value changes.
+- Monitor cycles 1-62 are Bauer's 1-62. Monitor cycle 0 is Bauer's cycle 63 **of the line before**.
+  Traces are converted to Bauer's numbering.
+
+### 6. Compiler findings (details in `docs/oscar64-findings.md`)
+- F1: a volatile read whose value is discarded is deleted, at every level, release included.
+- F2: `__hwinterrupt` can save the wrong index register, silently corrupting the interrupted code.
+- Both were found by reading listings, not by the program visibly failing.
+
+### 7. A control that did not jitter
+- The unstabilised control for the stable raster showed no jitter at all over 60 frames. The main loop
+  took 39 cycles, and 19656 = 39 x 504: it was locked to the frame by accident. A control has to be
+  shown to fail before it means anything.
+
+### 8. Correction to 6: why F2 happens
+- First explanation, that later optimiser passes swap the registers after the save was decided, was a
+  guess and wrong. The call simply passes `yreg, xreg` where the function expects `xreg, yreg`.
+- Upstream main already has it right. So it is not a contribution, only a backport. F3 (a lost indexed
+  volatile read) turned out the same way. Check main *before* calling something an upstream candidate.
+
+### 9. Stable raster in C: three wrong versions first
+- The usual double interrupt needs the stack pointer, which C cannot reach. Used a CIA timer with a
+  period of one line instead, and a delay built from reads that do or do not cross a page.
+- Wrong version 1: the sync loop took 48 cycles, not 62. I had miscounted. Wrong version 2: off by one
+  in the line counter, so the loop left after one round. Wrong version 3 is entry 11.
+- What showed it: the timer's value at interrupt entry differed between two builds of the same source.
+  It must not. That is now part of the check, along with the measured loop period.
+- **Result (emulator):** 1000 frames, first write always at line 101, cycle 21, one distinct picture.
+  The control, same code with the correction disabled, wanders over cycles 13 to 19.
+
+### 10. Side borders
+- Prediction written down before any picture, from Bauer 3.9: only a CSEL write in cycle 56 can open the
+  border. Swept all 63 cycles: 56 opens it, no other does. This also confirms the cycle numbering of entry
+  5 by a second route.
+- First attempt had a bad line it should not have had: DEN was switched on in line 48, which is `$30`, the
+  one line where the VIC looks at it.
+- **Result (emulator):** 200 of 200 lines open on both sides, without bad lines and with them, 60
+  identical frames, all writes at cycle 56, no inline assembly.
+
+### 11. The compiler moved code into the gap (F4)
+- In the bad line version the interrupt was suddenly unstable again, with the same source for the
+  interrupt. The cause was in `main()`: set-up for a new, unrelated loop had been moved between the end of
+  the sync loop and the timer start. Adding harmless code somewhere else broke the timing. Legal C.
+
+### 12. Two lab bugs that only showed in bulk
+- Parallel runs hung. Two sessions could pick the same port and talk to each other's emulator. Besides
+  hanging, that could have mixed up results silently. Ports are random now, and every session asks the
+  emulator to prove it is the one it started. That check caught my first fix, which failed for forked
+  workers.
+- Long runs hung. VICE copies the trace to the text monitor too, and stops when nobody reads it.
+
+### 13. The scoring idea works on known data
+- Asked: can a scorer that knows nothing about borders point at the border effect? It flagged cycle 56,
+  and also cycle 11, which nobody had told it about: there the *left* border never switches off. All
+  other cycles, and all colour writes, scored exactly 0.
+- Not a discovery. Both follow from Bauer 3.9.
+
+### 14. Snapshots beat screenshots
+- VICE's `dump` takes 0.5 ms against 1.8 ms for a screenshot, and its VIC-II module contains the exact
+  frame and the chip's internal state. The search should capture that way. The layout is undocumented:
+  so far only the raster line and the 40-entry line buffer are identified.
+
+### 15. State at the end of the session
+- Loop, calibration and search proposal are done; the search has not been started.
+- `docs/img/calibration.png`: stable raster, side borders without bad lines, side borders with a text screen.
+- The catalogue was still being written, with about 100 entries, when the proposal was finished. The proposal's
+  author had not opened it.
+- Not yet checked: whether the timer and page-crossing method of entry 9 is documented anywhere. No
+  claim is made about it. Both calibrated effects are well known; they were chosen for that.
+
+### 16. The catalogue is finished, and still unopened
+- 135 entries by its author's count (at least 15 are cross-references), 123 fully sourced, 12 partly.
+  "Sourced" means documented, not tested. We only have the author's report on coverage; nobody here has
+  opened the file, and it stays closed until the search results are frozen.
+- Not reachable: Lemon64, VICE's bug tracker, retrocomputing.stackexchange.com, a PDF on uni64.com,
+  most of kodiak64.com, and the content of Fairlight's videos (their written guide is only an overview).
+- Thinnest where it hurts most: several timed writes in one raster line, which is where levels 2 and 3 of
+  the search look. A find missing from the catalogue is weak evidence there. The proposal now asks for two
+  more checks before "apparently new".
+
+### 17. Going ahead with level 1
+- Jolyon approved the search proposal, and has a real C64 (model and VIC-II revision not known yet).
+- The catalogue is committed on its own branch, `catalogue`. The search agent works in an exported copy
+  of the lab without it. The export also leaves out `lab/blind_pack.py`: the filter that removes trick names
+  from the reading pack lists those names.
+- The two calibration programs were also run on VICE's 8565, in case the real machine has that chip: the
+  side borders open on all 200 lines there too. Emulator only.

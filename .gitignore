@@ -1,0 +1,4 @@
+/build/
+__pycache__/
+# the catalogue of known tricks lives on branch `catalogue`; see docs/search-proposal.md, 6
+/quarantine/

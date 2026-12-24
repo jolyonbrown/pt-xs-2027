@@ -1,2 +1,33 @@
 # pt-xs-2027
 An experimental commodore 64 demo
+
+At this stage it is a laboratory: compile a C file with Oscar64, run it in VICE's cycle-exact
+`x64sc` (PAL, 6569), and get back complete frames and the cycle of every VIC-II register write.
+
+    lab/run.py calib/side_border.c -d BAD=1 --frames 4
+
+Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blanking included),
+`trace.csv` (line, cycle, register, value), `run.json`, and the compiler's listing.
+
+| | |
+|---|---|
+| `NOTEBOOK.md` | what was tried, what failed, what surprised us |
+| `docs/search-proposal.md` | how to search VIC-II timing space |
+| `docs/search-agent-brief.md` | rules for the agent that will run the search |
+| `docs/oscar64-findings.md` | where C and the compiler got in the way |
+| `lab/` | the runner, the VICE session driver, `cyc.h` (delays in C), the lab's self-test |
+| `calib/` | the calibration programs and their checks |
+| `findings/` | a small repro for each compiler defect, and a status check |
+| branch `catalogue` | the catalogue of known tricks. **The search agent must not read it** |
+
+Checks, each well under a minute:
+
+    lab/selftest.py                  # is the lab telling the truth?
+    calib/check_cycle_ref.py         # VICE's cycle numbers against Bauer's
+    calib/check_stable.py            # stable raster, against a control that jitters
+    calib/check_side_border.py       # side border, write swept over all 63 cycles
+    calib/check_surprise.py          # the search's scoring idea, on known data
+    findings/check.py                # compiler defects
+
+Needs `oscar64`, `x64sc` 3.7.1 with the C64 ROMs, and Python 3 with numpy and Pillow. No X server.
+Everything here is verified in the emulator only, never yet on a real C64.
