@@ -26,6 +26,13 @@ build, F2 is a one-line backport. The NetHack session agrees on the merits; addi
 which that session will put to him with its test results. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
 
+The NetHack port tracks F1, F2 and F3 as compat rows 129 to 131 (repros r119 to r121). It reports that the F2 fix
+passed Oscar64's autotest, and that of its repros only the one for F2 changed status; adding it waits for Jolyon.
+
+**Reported by that session, not reproduced here:** reading a function's own code bytes through
+`(const unsigned char *)(unsigned)f` crashes the compiler (its row 132, repro r122). This matters if the demo ever
+copies or patches its own code at run time. Its workaround is to take the address in `__asm`.
+
 ## Things C has no way to say
 
 These are not bugs. They are what a cycle-exact dialect would need.
