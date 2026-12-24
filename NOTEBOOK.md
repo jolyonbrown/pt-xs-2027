@@ -137,3 +137,10 @@ C64 unless an entry says so.
   tests were still running.
 - Agreed: one shared compiler; the fix goes in only if Jolyon says so. Any change to the shared compiler means
   rerunning our calibration, because the timing constants depend on the exact code it generates.
+
+### 19. Real hardware: later
+- Jolyon has several PAL C64s in storage. Hardware runs wait until the machines and, first, their
+  power supplies have been checked. Nothing in this project may push for powering one up sooner.
+- Until then every result stays at E0 or E1, and the write-up may only say "in x64sc". Tests for real machines
+  are collected as we go, so that one session can run them all.
+- Several machines could mean several VIC-II revisions, which would be worth more than one machine.
