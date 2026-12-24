@@ -22,7 +22,8 @@ checked in the listing and the trace, because the compiler broke the timing with
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
 **Candidates for upstream:** only what is left of F1. F2 and F3 are fixed there already. For our own
-build, F2 is a one-line backport and worth adding, whoever owns that decision.
+build, F2 is a one-line backport. The NetHack session agrees on the merits; adding it is Jolyon's decision,
+which that session will put to him with its test results. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
 
 ## Things C has no way to say

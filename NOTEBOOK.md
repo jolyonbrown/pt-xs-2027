@@ -130,3 +130,10 @@ C64 unless an entry says so.
   from the reading pack lists those names.
 - The two calibration programs were also run on VICE's 8565, in case the real machine has that chip: the
   side borders open on all 200 lines there too. Emulator only.
+
+### 18. The NetHack session checked F2
+- Reported by that session, not repeated here: it confirmed the swapped arguments, F2 passes with the fix in a
+  scratch build, and its three NetHack programs come out byte-identical with and without it. Its longer
+  tests were still running.
+- Agreed: one shared compiler; the fix goes in only if Jolyon says so. Any change to the shared compiler means
+  rerunning our calibration, because the timing constants depend on the exact code it generates.
