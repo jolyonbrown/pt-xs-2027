@@ -193,3 +193,12 @@ C64 unless an entry says so.
 - A gap this exposed in level 1: it only tried single writes that *start from the base value*. A restore is a single
   write from another value, so "explained by the restore alone" does not mean "seen before". Level 2 lists those
   effects separately, so that the ranking cannot hide them.
+
+### 26. A prediction for level 2 that failed, and why
+- Predicted: a CSEL pair at cycle 56 shows nothing beyond its first write. True in every line pattern but one. In
+  line 250 the search agent found 9 pixels more, in 52 of 56 cases.
+- The scorer was right and the prediction incomplete. The open border runs on into line 251, which then closes at X=335
+  with the first write left standing, but at X=344 after the restore. The 4 cases without the pixels are those where
+  the restore comes after X=335. Bauer 3.9 gives all of these numbers; checked by hand here.
+- The control was corrected after the fact, before the freeze, and is recorded as a failed prediction. The scorer was not
+  changed.
