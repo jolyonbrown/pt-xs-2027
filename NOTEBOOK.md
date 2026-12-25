@@ -211,3 +211,24 @@ C64 unless an entry says so.
   but a check that is stopped has shown nothing, so they were run again one by one.
 - The harness check caches pictures of C programs. Its key now includes the compiler, since a new compiler can mean new
   programs.
+
+### 28. The screen shows which instruction comes next, and our ranking fell for it
+- Before level 2, the search agent compared its new single-write frames with level 1. 8,908 of 161,202 were different.
+  306 came from the rebuilt harness being visible on screen. The rest had one cause: when a `$D011` write starts a bad line in the
+  middle of a line, three characters are coloured by the low four bits of the *next opcode*. Level 1 went on with `LDX abs`,
+  level 2 with `LDA abs`.
+- It mattered because pairs and the single writes they are compared with went on with different instructions. In a
+  sample of 6,000 `$D011` pairs, 926 showed interaction, and 97 of those (10%) only for this reason.
+- Fix, in the generator: the instruction after a write now has the same low four bits wherever one fits. In the same
+  sample 10 of 844 false ones are left (1%), from waits of 2, 3 or 5 cycles. The scorer is unchanged. Approved here, not by
+  Jolyon, since it changes neither the question nor the ranking rule. The limit for a fresh sample was set at 3% beforehand.
+- Checked separately in C (`calib/check_opcode_colour.py`): `LDA abs`, `LDA zp` and `LDA #` give colours 13, 5 and 9, at three
+  different cycles.
+- Known, not new: Bauer 3.14.6 states it exactly. The search agent had to measure it because that section was withheld
+  from it on purpose. I read that passage to check the claim; the catalogue is still unopened.
+- My first C test wrote one line too early, showed no difference between the three programs, and would have "refuted"
+  the finding. The trace gave it away.
+- For the demo in C: here the picture depends on which instruction the compiler puts after a write. Cycle counts alone do not
+  pin it down, so such effects have to be checked in the listing after every compiler change.
+- Also found: VICE grew from 42 to 196 MB in 53 minutes under the search's load. Emulators are now replaced regularly.
+- The check for the false share could not fail and always used the same sample. Both had to change before the run.

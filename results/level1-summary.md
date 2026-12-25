@@ -78,6 +78,17 @@ bad lines of the whole frame: +1,030 to +1,075 stolen cycles (archive pictures A
 
 **No surprise at all:** lines 0 and 251 for every register; `$D01B` everywhere; `$D016` in cycles 1-16 and 57-63.
 
+## Added after level 1: some pixels belong to our program, not to the write
+
+Found while level 2 was being prepared; the level 1 files are unchanged. If a `$D011` write starts a bad line in the middle of a line, the next three
+characters take their colour from the **low four bits of the opcode that follows the write**. In level 1 that was always
+`LDX abs` ($AE), so colour 14. This is where the fixed cell in B6 comes from.
+
+- **Evidence:** E0 and E1. `calib/check_opcode_colour.py` shows it in C, without the search code: 48 pixels, at write cycles 27, 33 and 40. The rule is in
+  Bauer 3.14.6, a section the search agent was not given, so its table above says E0 only. **This is known behaviour.**
+- **Effect on level 1:** the search agent compared 161,202 rows with frames whose next opcode was `LDA abs` ($AD). 1,278 of them get another score.
+  The counts below therefore hold for our program, and are not exact for the write alone.
+
 ## Gate
 
 - CPU jam: 0. Runs that never finished: 0. Pictures that differ between two successive frames: 0, so no periods to search for.

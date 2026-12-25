@@ -29,6 +29,7 @@ Checks, each well under a minute:
     calib/check_stable.py            # stable raster, against a control that jitters
     calib/check_side_border.py       # side border, write swept over all 63 cycles
     calib/check_vborder.py           # when the top and bottom of the window are decided
+    calib/check_opcode_colour.py     # a late bad line shows the next opcode as a colour
     calib/check_surprise.py          # the search's scoring idea, on known data
     findings/check.py                # compiler defects
 
