@@ -1,0 +1,155 @@
+tag,screen,line,reg,value,cycle,op,score,stolen,first,last,note
+K1,2,135,d000,39,19,STA,4.0,0.0,135.0,135.0,"38 candidates
+with this map"
+K2,2,128,d001,129,55,STA,98.0,0.0,130.0,150.0,"612 candidates
+with this map"
+K3,2,130,d001,137,12,STA,253.0,0.0,130.0,158.0,"238 candidates
+with this map"
+K4,2,128,d001,127,55,STA,191.0,0.0,129.0,148.0,"56 candidates
+with this map"
+K5,0,130,d011,72,16,STA,38035.0,-43.0,130.0,250.0,"27516 candidates
+with this map"
+K6,0,250,d011,64,2,STA,36160.0,0.0,0.0,311.0,"4032 candidates
+with this map"
+K7,0,135,d011,87,18,STA,1739.0,36.0,135.0,142.0,"6917 candidates
+with this map"
+K8,0,250,d011,40,47,STA,76.0,0.0,250.0,250.0,"402 candidates
+with this map"
+K9,0,51,d011,83,57,STA,948.0,0.0,52.0,54.0,"249 candidates
+with this map"
+K10,0,250,d011,104,17,STA,316.0,0.0,250.0,250.0,"984 candidates
+with this map"
+K11,1,130,d011,8,15,STA,38720.0,-43.0,130.0,250.0,"25490 candidates
+with this map"
+K12,1,250,d011,7,2,STA,36160.0,0.0,0.0,311.0,"4032 candidates
+with this map"
+K13,1,135,d011,55,14,STA,1760.0,40.0,135.0,142.0,"4611 candidates
+with this map"
+K14,1,51,d011,19,56,STA,960.0,0.0,52.0,54.0,"251 candidates
+with this map"
+K15,1,250,d011,72,17,STA,316.0,0.0,250.0,250.0,"991 candidates
+with this map"
+K16,1,250,d011,72,47,STA,72.0,0.0,250.0,250.0,"349 candidates
+with this map"
+K17,2,130,d011,72,16,STA,38051.0,20.0,130.0,250.0,"18796 candidates
+with this map"
+K18,2,250,d011,64,2,STA,36160.0,0.0,0.0,311.0,"4032 candidates
+with this map"
+K19,2,135,d011,87,18,STA,1178.0,37.0,135.0,142.0,"4711 candidates
+with this map"
+K20,2,250,d011,40,47,STA,76.0,0.0,250.0,250.0,"402 candidates
+with this map"
+K21,2,51,d011,83,57,STA,948.0,0.0,52.0,54.0,"249 candidates
+with this map"
+K22,2,250,d011,104,17,STA,316.0,0.0,250.0,250.0,"984 candidates
+with this map"
+K23,3,130,d011,72,16,STA,38712.0,0.0,130.0,250.0,"24192 candidates
+with this map"
+K24,3,250,d011,39,2,STA,36160.0,0.0,0.0,311.0,"4032 candidates
+with this map"
+K25,3,51,d011,48,57,STA,960.0,0.0,52.0,54.0,"273 candidates
+with this map"
+K26,3,250,d011,72,16,STA,312.0,0.0,250.0,250.0,"704 candidates
+with this map"
+K27,3,250,d011,72,46,STA,72.0,0.0,250.0,250.0,"256 candidates
+with this map"
+K28,3,51,d011,80,16,STA,1272.0,0.0,51.0,54.0,"722 candidates
+with this map"
+K29,0,130,d015,255,1,STA,1963.0,0.0,130.0,149.0,"294 candidates
+with this map"
+K30,0,149,d015,255,45,STA,21.0,0.0,149.0,149.0,"7 candidates
+with this map"
+K31,0,128,d015,255,56,STA,2052.0,0.0,129.0,149.0,"8 candidates
+with this map"
+K32,1,130,d015,255,1,STA,1935.0,0.0,130.0,149.0,"294 candidates
+with this map"
+K33,1,149,d015,255,45,STA,21.0,0.0,149.0,149.0,"7 candidates
+with this map"
+K34,1,128,d015,255,56,STA,2025.0,0.0,129.0,149.0,"8 candidates
+with this map"
+K35,2,130,d015,0,12,STA,1963.0,0.0,130.0,149.0,"192 candidates
+with this map"
+K36,2,149,d015,0,45,STA,21.0,0.0,149.0,149.0,"7 candidates
+with this map"
+K37,2,149,d015,0,38,STA,38.0,0.0,149.0,149.0,"7 candidates
+with this map"
+K38,3,130,d015,255,1,STA,2092.0,0.0,130.0,149.0,"336 candidates
+with this map"
+K39,3,149,d015,255,45,STA,21.0,0.0,149.0,149.0,"7 candidates
+with this map"
+K40,3,128,d015,255,56,STA,2192.0,0.0,129.0,149.0,"8 candidates
+with this map"
+K41,0,130,d016,23,25,STA,11.0,0.0,130.0,130.0,"884 candidates
+with this map"
+K42,0,130,d016,23,36,STA,11.0,0.0,130.0,130.0,"820 candidates
+with this map"
+K43,0,130,d016,23,50,STA,11.0,0.0,130.0,130.0,"792 candidates
+with this map"
+K44,1,135,d016,5,35,STA,8.0,0.0,135.0,135.0,"956 candidates
+with this map"
+K45,1,135,d016,7,44,STA,9.0,0.0,135.0,135.0,"916 candidates
+with this map"
+K46,1,130,d016,5,53,STA,8.0,0.0,130.0,130.0,"900 candidates
+with this map"
+K47,2,130,d016,23,27,STA,9.0,0.0,130.0,130.0,"772 candidates
+with this map"
+K48,2,130,d016,23,36,STA,9.0,0.0,130.0,130.0,"718 candidates
+with this map"
+K49,2,137,d016,23,53,STA,8.0,0.0,137.0,137.0,"678 candidates
+with this map"
+K50,3,130,d016,4,46,STA,1.0,0.0,130.0,130.0,"1152 candidates
+with this map"
+K51,3,130,d016,4,23,STA,1.0,0.0,130.0,130.0,"1152 candidates
+with this map"
+K52,3,130,d016,4,31,STA,1.0,0.0,130.0,130.0,"1128 candidates
+with this map"
+K53,2,137,d017,255,56,DEC,2818.0,146.0,138.0,170.0,"235 candidates
+with this map"
+K54,0,149,d018,20,1,STA,1049.0,0.0,149.0,154.0,"1103 candidates
+with this map"
+K55,0,250,d018,36,1,STA,173.0,0.0,250.0,250.0,"63 candidates
+with this map"
+K56,0,51,d018,116,56,STA,1390.0,0.0,52.0,58.0,"32 candidates
+with this map"
+K57,1,131,d018,120,56,STA,890.0,0.0,132.0,138.0,"1124 candidates
+with this map"
+K58,1,250,d018,40,1,STA,154.0,0.0,250.0,250.0,"84 candidates
+with this map"
+K59,1,51,d018,120,56,STA,964.0,0.0,52.0,58.0,"32 candidates
+with this map"
+K60,2,149,d018,116,12,STA,1029.0,0.0,149.0,154.0,"765 candidates
+with this map"
+K61,2,250,d018,36,1,STA,173.0,0.0,250.0,250.0,"63 candidates
+with this map"
+K62,2,51,d018,116,56,STA,1390.0,0.0,52.0,58.0,"32 candidates
+with this map"
+K63,2,132,d01c,255,42,STA,1.0,0.0,132.0,132.0,"8 candidates
+with this map"
+K64,2,132,d01c,255,24,STA,1.0,0.0,132.0,132.0,"8 candidates
+with this map"
+K65,2,132,d01c,255,51,STA,1.0,0.0,132.0,132.0,"5 candidates
+with this map"
+K66,2,132,d01d,255,33,STA,23.0,0.0,132.0,132.0,"33 candidates
+with this map"
+K67,2,132,d01d,255,24,STA,28.0,0.0,132.0,132.0,"32 candidates
+with this map"
+K68,2,132,d01d,255,46,STA,25.0,0.0,132.0,132.0,"29 candidates
+with this map"
+K69,0,131,dd00,4,56,STA,1335.0,0.0,132.0,138.0,"780 candidates
+with this map"
+K70,0,250,dd00,4,1,STA,163.0,0.0,250.0,250.0,"42 candidates
+with this map"
+K71,0,51,dd00,4,56,STA,1202.0,0.0,52.0,58.0,"24 candidates
+with this map"
+K72,1,132,dd00,5,16,STA,980.0,0.0,132.0,138.0,"841 candidates
+with this map"
+K73,1,250,dd00,4,16,STA,152.0,0.0,250.0,250.0,"63 candidates
+with this map"
+K74,1,51,dd00,5,56,STA,1062.0,0.0,52.0,58.0,"24 candidates
+with this map"
+K75,2,132,dd00,4,12,STA,911.0,0.0,132.0,138.0,"558 candidates
+with this map"
+K76,2,250,dd00,4,1,STA,163.0,0.0,250.0,250.0,"42 candidates
+with this map"
+K77,2,51,dd00,4,56,STA,1202.0,0.0,52.0,58.0,"24 candidates
+with this map"

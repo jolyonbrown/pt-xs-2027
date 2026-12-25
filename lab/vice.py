@@ -9,11 +9,13 @@ One Session = one emulator process, console mode (no X server needed), pinned to
 6569R3 machine. The caller steps it frame by frame and reads the complete, uncropped
 frame as palette indices.
 """
+import ctypes
 import os
 import re
 import secrets
 import select
 import shutil
+import signal
 import socket
 import struct
 import subprocess
@@ -34,6 +36,7 @@ MACHINE = [
     "-autostartprgmode", "1",  # inject the .prg into RAM, no drive involved
     "-jamaction", "5",       # a JAMmed CPU quits the emulator instead of asking
 ]
+LIBC = ctypes.CDLL(None)
 EXPECT_CHIP = "MOS6569R3"
 
 MEM_GET, CP_SET, CP_DEL, CP_TOGGLE, COND_SET = 0x01, 0x12, 0x13, 0x15, 0x22
@@ -42,6 +45,11 @@ RES_GET, EXIT, QUIT = 0x51, 0xAA, 0xBB
 EV_STOPPED, EV_JAM = 0x62, 0x61
 EVENT_ID = 0xFFFFFFFF
 LOAD, STORE, EXEC = 1, 2, 4
+
+
+def die_with_parent():
+    """In the child: no emulator outlives the process that started it (Linux, PR_SET_PDEATHSIG)."""
+    LIBC.prctl(1, signal.SIGKILL)
 
 
 class ViceError(Exception):
@@ -89,7 +97,8 @@ class Session:
         env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
         self.logf = open(self.log, "wb")
         self.proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=self.logf,
-                                     stderr=subprocess.STDOUT, env=env, cwd=workdir)
+                                     stderr=subprocess.STDOUT, env=env, cwd=workdir,
+                                     preexec_fn=die_with_parent)
         self.reqid = 0
         self.stopped = False
         self._regnames = None

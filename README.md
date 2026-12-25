@@ -13,6 +13,8 @@ Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blan
 |---|---|
 | `NOTEBOOK.md` | what was tried, what failed, what surprised us |
 | `docs/search-proposal.md` | how to search VIC-II timing space |
+| `results/level1-summary.md`, `SEARCHLOG.md` | the first search level: results, and the search agent's own log |
+| `search/` | the search harness, scorer and checks |
 | `docs/search-agent-brief.md` | rules for the agent that will run the search |
 | `docs/oscar64-findings.md` | where C and the compiler got in the way |
 | `lab/` | the runner, the VICE session driver, `cyc.h` (delays in C), the lab's self-test |
@@ -26,6 +28,7 @@ Checks, each well under a minute:
     calib/check_cycle_ref.py         # VICE's cycle numbers against Bauer's
     calib/check_stable.py            # stable raster, against a control that jitters
     calib/check_side_border.py       # side border, write swept over all 63 cycles
+    calib/check_vborder.py           # when the top and bottom of the window are decided
     calib/check_surprise.py          # the search's scoring idea, on known data
     findings/check.py                # compiler defects
 

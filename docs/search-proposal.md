@@ -181,3 +181,23 @@ be impressive.
 4. Level 2, freeze, contact sheets, your picks.
 5. Open the catalogue, classify, compute recall.
 6. Decide about level 3.
+
+## 9. After level 1 (added 2026-12-25; sections 1 to 8 are unchanged)
+
+Level 1 ran as planned; results in `results/level1-summary.md`. What it says about this proposal:
+
+- **The stop rule in section 4 was wrong.** Cycle 11 needs a write *and* a restore in one line, so it cannot
+  appear in level 1. The calibration sweep through the harness finds both cycles. The rule should read: the
+  calibration sweeps find 11 and 56, level 1 finds 56, level 2 finds both.
+- **Surprise is a poor filter for `$D011`.** 42.9% of all runs score, 83% of those are `$D011`, and more than
+  half of all are one behaviour: DEN cleared after the window has opened, and nothing happens.
+- **The archive hid the variety.** 38 of 768 cells filled, nearly all by `$D011`.
+
+Proposed for level 2, to be decided before it runs:
+1. Leave the surprise score alone. Teaching it the known causes of level 1 would be tuning after seeing the
+   answers. Rank level 2 by the second score of section 3 instead: what the pair does beyond its two single
+   writes.
+2. Keep one archive per register, so that `$D011` cannot crowd out the rest.
+3. For `$D011`, thin out the 64 values that clear DEN to 8, one per YSCROLL. These writes fill the score with
+   one behaviour. Risk: a combination that needs DEN clear *and* a mode bit would be missed.
+4. Record stolen cycles per line and the row counter per line, which level 1 did not.

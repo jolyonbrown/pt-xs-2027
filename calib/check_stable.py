@@ -38,7 +38,9 @@ def go(name, *defines):
     print(f"  first border write (line, cycle): {dict(sorted(first.items()))}")
     print(f"  distinct pictures of lines 100-102 over {FRAMES} frames: {len(edges[1])}")
     global steps_ok
-    steps_ok = steps[-2:] == [62, 62] and run.bauer(reads[-1]["line"], reads[-1]["cycle"])[1] == 63
+    # The loop may be done after a single round of 62 (the first sample comes 63 cycles after the
+    # poll). A page crossing makes the round 63: then it never homes in (findings, F8).
+    steps_ok = steps[-1] == 62 and run.bauer(reads[-1]["line"], reads[-1]["cycle"])[1] == 63
     return entry, first, len(edges[1])
 
 
@@ -48,10 +50,17 @@ PAL = [(0, 0, 0), (255, 255, 255), (129, 51, 56), (117, 206, 200), (142, 60, 151
 if __name__ == "__main__":
     # TBASE is the constant in stable_raster.c. The latest entries are rare, so a base taken from
     # what one run happens to show would be wrong now and then; the range below is the real test.
+    # The check itself is checked first: a build whose sync loop straddles a page must be refused.
+    fault = SRC
+    SRC = os.path.join(run.ROOT, "calib", "vborder.c")
+    go("stable_fault", "CYC_NOALIGN=1", "WAIT=40")
+    caught = not steps_ok
+    print("page-crossing fault caught:", caught)
+    SRC = fault
     e0, f0, p0 = go("stable0", "STABLE=0")
     ok0 = steps_ok
     e1, f1, p1 = go("stable1", "STABLE=1")
     inside = min([*e0, *e1]) >= TBASE and max([*e0, *e1]) <= TBASE + 7
-    ok = ok0 and steps_ok and inside and len(f0) > 1 and p0 > 1 and len(f1) == 1 and p1 == 1
+    ok = caught and ok0 and steps_ok and inside and len(f0) > 1 and p0 > 1 and len(f1) == 1 and p1 == 1
     print("PASS" if ok else "FAIL")
     sys.exit(0 if ok else 1)

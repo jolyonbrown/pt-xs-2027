@@ -144,3 +144,35 @@ C64 unless an entry says so.
 - Until then every result stays at E0 or E1, and the write-up may only say "in x64sc". Tests for real machines
   are collected as we go, so that one session can run them all.
 - Several machines could mean several VIC-II revisions, which would be worth more than one machine.
+
+## 2026-12-25
+
+### 20. Level 1 of the search is done
+- 574,560 candidates, 504,173 run, the rest cannot be done by any instruction. 216,335 score above zero. Recounted
+  from the raw file here: same numbers, no row missing or double, frozen files unchanged.
+- Blindness: the search agent's tool calls were scanned for the catalogue, the other branches, web access and the
+  named sites. None. That does not show what the model knows from training.
+- What it shows of the proposal: proposal, section 9. The catalogue is still closed.
+- `results/level1-freeze.txt` gives the hash of `cyc.h` as it was during the run. It has changed since (entry 22).
+
+### 21. The emulator and Bauer's text disagree about the top and bottom border
+- Found by the search (B9): `$D011` RSEL cleared in cycle 1 of line 51 comes too late, although 3.9 as we read
+  it still compares at the left edge of the window and in cycle 63.
+- Repeated with an independent C program, `calib/vborder.c`, at 24 neighbouring cycles for each edge: up to
+  cycle 63 of the line before, the write counts; from cycle 1 on it does not. Same for line 251.
+- So either x64sc or our reading of the text is off. Which one, only a real C64 can say. Evidence level E0.
+
+### 22. A page boundary broke the sync loop, and then our check
+- The first version of that program had writes wandering by up to three cycles. Its sync loop straddled a page, the
+  branch took a cycle more, and the round was 63 cycles: exactly one line, so the sampling point never moved.
+  The same source had been right in every earlier program by luck of placement.
+- Fixed with `#pragma align`. Then `check_stable.py` failed on a program that was right: it insisted on two rounds
+  of 62, and the loop had legitimately finished after one. The check now also has to refuse a build with the fault.
+- The results of level 1 are not affected: its landing check traced 1,824 writes, all where intended.
+- The search harness now also runs from this repository. After the fix all 126 calibration pictures are again
+  identical to the C programs, and the score again picks 11 and 56 only.
+
+### 23. A yes-or-no question for a real C64
+- `calib/vborder.c` with `-d LINE=251 -d WAIT=45 -d RESTORE=30` clears RSEL in line 251, cycle 3, after x64sc's
+  comparison and before the ones in Bauer's text. x64sc shows a normal picture with borders above and below. If
+  the text as we read it is right, those borders are missing. Kept for the hardware session, whenever that is.

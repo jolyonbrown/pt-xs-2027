@@ -43,6 +43,7 @@ These are not bugs. They are what a cycle-exact dialect would need.
 | F5 | **"This must take n cycles."** Nothing checks it, and the cost of a loop changes when its body grows: the loop-back took 7 cycles (branch and `JMP`) rather than 5 because the branch was out of range | constants such as `63 - 7` in the source, correct only for this compiler version |
 | F6 | **Delays of 1, 2 or 5 cycles.** Volatile reads give 3 and 4 and their sums. There is no way to ask for a `NOP` | the code around has to absorb the difference |
 | F7 | **The stack pointer.** The classic double-interrupt method for a stable raster needs it | none: a timer-based method did the job |
+| F8 | **"This branch must not cross a page."** The compiler does not warn when it does, and a taken branch then costs a cycle more | a sync loop of 63 cycles instead of 62 in one new program, so it never found its position, while the same source was right in every program before. Solved without assembly: `#pragma align(sync_timer, 256)` in `cyc.h` |
 
 The most useful feature to propose would be a timed block: no code moved in or out, and an error when it
 does not take the stated number of cycles.

@@ -46,6 +46,12 @@ __noinline void sync_timer(void)          // interrupts off, no badlines or spri
 	*(vbyte *)0xdd0e = 0x11;
 }
 
+// The loop must not straddle a page: its closing branch would take a cycle more, the round 63 cycles,
+// one raster line, and the sampling point would never move (findings, F8).
+#ifndef CYC_NOALIGN      // defined only by check_stable.py, to show that it notices the fault
+#pragma align(sync_timer, 256)
+#endif
+
 static volatile char cyc_copy_;
 // `latest` is the timer value at this point for the latest possible entry; it depends on the code
 // in front of it and is measured. Uses X and Y so that both are saved (findings, F2).
