@@ -127,3 +127,124 @@ Found by stopping in every raster line and comparing each byte's course with the
 - `lab/vice.py` in this copy was changed (emulators die with their parent).
 - Stopped after level 1, as told.
 - Correction to section 10: E1 labels rest on reading the rule against the picture. I calculated the numbers by hand only for B1, B5, B15 and B16.
+
+# Level 2
+
+### 12. Before anything else: harness rebuilt, old checks repeated
+- `lab/include/cyc.h` aligns the sync loop to a page now (findings F8). Harness rebuilt, landing table measured again, saved states,
+  static frames and reference logs made again. Landing, calibration, isolation and controls checks: all PASS.
+  The level 1 products are kept in `build/level1_frozen/`.
+
+### 13. A control was changed before the run, because it contradicted the definition
+- The order for level 2 ranks by *interaction*: surprising pixels explained neither by static frames, nor by "A written and left", nor by "the
+  restore alone, from a frame that held A". It also asked, as a control, that the cycle 11 effect have interaction > 0, "because
+  neither of its single writes shows it". That control came from the coordinator, and it was wrong.
+- Measured in line 135: CSEL held at 0 and set to 1 in cycle 17 gives the cycle 11 picture by itself (whole line is border), and in cycles 15,
+  16 and 18 it does not. It explains all 301 (text) and 313 (no bad lines) surprising pixels. That is what 3.9 says: X=24 is
+  passed with CSEL=0, X=31 with CSEL=1; how CSEL became 0 does not matter.
+- Why nobody noticed: level 1 only made single writes that start from the base value. A restore is a single write from another start.
+- I stopped and asked. Agreed: interaction keeps its definition; a second number "beyond A alone" is recorded; what only the restore explains gets
+  its own list and sheet, made from the restore-alone frames themselves.
+
+### 14. Predictions, written down before the runs
+- **CSEL (3.9).** The left comparison is X=24 with CSEL=1 (cycle 16) and X=31 with CSEL=0 (cycle 17). A = 0, restored to 1 in cycle 17,
+  misses both. So for a gap g the effect shows at write cycle 17-g, or 80-g (in the next line) when g > 16; gap 6 gives cycle 11.
+  There: beyond A alone > 0, interaction = 0. Write cycle 56 misses both right comparisons for every gap, by the first
+  write alone: score > 0, beyond A alone = 0, interaction = 0. No other cycle scores.
+- **Positive control for interaction (3.5, 3.7.2).** `$D011` with YSCROLL=2 in line 130, in force in cycle 14 and restored before line 131:
+  line 130 becomes a bad line, RC goes to 0 before it can be 7 in cycle 58, so VCBASE is not advanced; line 131 is a bad line again. The
+  current text row starts twice and every later row is one row late (VCBASE 960 at the end instead of 1000). A alone keeps the later rows on
+  other lines, the restore alone starts from a frame whose row numbers fit. Only the pair has it: interaction > 0.
+  The coordinator worked it through separately and agrees.
+
+### 15. Building the generator
+- `search/bus.py`: a table of when the VIC stops the CPU gives every delay exactly. It agrees with all 3,024 cells of the measured landing table, so nothing has
+  to be searched for. What A itself does to the bus is measured instead: every run is traced, and a wrong landing corrects the delay or proves that it cannot be done.
+- My own bugs, found by pairs that write the value already there: on the screen without bad lines the restore in line 300 went to the wrong register
+  (1,075 cycles stolen where 0 were expected); a timer reading modulo 63 is ambiguous when eight sprites and a bad line fall into one round (-126, -189).
+- Surprise: the CIA timer never shows 0, it shows 62 for two cycles. After allowing for that, 400 of 400 such pairs cost exactly 0 extra cycles.
+
+### 16. Controls before the run: two predictions failed, and were corrected afterwards
+- **Failed 1.** "CSEL write cycle 56: beyond A = 0 and interaction = 0 for every gap." Wrong in line 250: both are 9 pixels there, for every gap but 63 (52 of 56 cases).
+  Measured: line 251, columns 447-455, X = 335-343. The border missed in line 250 stays open into line 251. With A left it closes there
+  at the comparison for CSEL = 0 (X=335), with the pair at the one for CSEL = 1 (X=344); at gap 63 the restore comes after X=335. 3.9 gives the exact
+  number. I had only thought of lines whose next line lies in the window. Corrected control: 9 there, 0 elsewhere. Score and definitions unchanged.
+- **Failed 2.** My written-out list for the YSCROLL=2 control lacked gap 45, write cycle 13. The rule in entry 14 (in force in cycle 14, restored in line 130) includes it; the
+  list did not. 3.7.2 rule 2 and three CPU reads in cycles 55-57 give it. List corrected.
+- Held as predicted: the left border is missed at 222 of 222 predicted (gap, cycle, line, screen) cases with beyond A > 0 and interaction = 0, and no other cycle scores in
+  24,030 CSEL pairs. The YSCROLL=2 pairs end one row late (VCBASE 960) with 8,050 pixels of interaction; the restore alone ends at 1000.
+- Colour pairs (3,396 run, 1,916 distinct pictures) and same-value pairs (1,710 run): surprise 0, extra cycles 0.
+- 116 pairs called impossible without running them: every delay was tried, none works. (First attempt drew only 20 cases and failed my own minimum of 40.)
+- Agreed rule for further failed expectations before the run: go on only if scorer, generator and definitions stay as they are, the cause is measured, a cited rule gives the exact
+  number, and it is logged. After the freeze nothing changes.
+
+### 17. A leak that level 1 was too short to show
+- During the reference frames each emulator grew from 42 to 196 MB in 53 minutes (VICE, reading and writing a snapshot some 60 times a second). Six of them over the
+  whole of level 2 would have filled the machine. Level 1 ran for 40 minutes and I never looked at the emulators' size, only at free memory.
+- Fixed before the freeze, in the process pool only: a worker and its emulator are replaced every 40 jobs. The reference frames were begun with the version before
+  (difference: `build/level2/level2_refs.diff`). VICE's own log also grows, 2 MB in ten minutes; `search/janitor2.sh` cuts it.
+
+### 18. The picture of a write can depend on the instruction after it. Stopped before the run
+- Added a check of my own: the 161,202 "A left" frames that are also level 1 candidates must give level 1's pictures. **8,908 did not**, so the chain of
+  checks stopped before the freeze.
+- My first explanation (the rebuilt harness is visible in the picture) was right for 306 of them ($DD00, last byte of bank 3) and wrong for the other 8,602, as a run on the
+  saved states of level 1 showed.
+- The real cause, seen by comparing pixels: when a write starts a bad line in the middle of a line, the first three characters get as colour the low nibble of the
+  **next opcode** in the program. Level 1 went on with LDX abs ($AE, colour 14), level 2 with LDA abs ($AD, colour 13). Test: eight opcodes with
+  different nibbles, three schedules, only those pixels change, and always to that nibble. 2.4.3 gives three cycles of take-over; it does not say what the VIC reads
+  in them, so this is E0. With level 1's opcode after the write all pixels agree, except (6,048 cases) in line 300, where the end-of-frame restore comes some cycles later and
+  which the scores leave out.
+- For level 1 this means: pictures of late bad lines hold 12-48 pixels that belong to my program, not to the schedule. In 1,278 of the compared rows that changes the score.
+- For level 2 it matters more, because pairs and reference frames went on with different opcodes. Of 6,000 random $D011 pairs 926 had interaction, and
+  **97 of these (10%) only because of the opcode**; 147 more had some of it from there.
+- My measurement of this was wrong at first (1,509 of 2,338): I had read the column "surprising lines" as interaction.
+- Fix in the generator (`search/pair.py`): waits after a write, and the log, begin with an opcode ending in $D, as the reference frames do. Then 10 of 844 (1%) are left, from
+  waits of 2, 3 and 5 cycles, for which there is no such opcode. Scorer and definitions unchanged. 19,566 reference frames in 268 files (screen without bad lines, lines 48 and 49) have to be made again.
+- The agreed rule allows no change of the generator without asking, and no rule in the text gives the numbers. So the run has not been started.
+
+### 19. The changed generator is approved; three more conditions before the freeze
+- The coordinating session confirmed the opcode rule with a separate C program and with the part of the hardware article I am not given (three cycles, low nibble).
+  Evidence for it is therefore x64sc and documented; I have not seen that text.
+- My check `effect` could not fail: it always passed and always used the sample I had tuned the fix on. Now another seed, and a limit set before its first run:
+  at most 3% of the interacting $D011 pairs may have none left with the pair's own opcodes.
+- 2,000 of the 11,524 kept reference files are made again, at least one for every screen, line and register, and must be equal byte for byte.
+  (Comparing the generated programs had already given only the 268 others.)
+- Workers are now replaced every 20 jobs instead of 40, so that a replacement falls within the first quarter of an hour. `search/memwatch2.sh` notes every emulator's
+  memory each minute and stops the job if one passes 200 MB.
+
+### 20. All checks passed, frozen, run started (freeze file `results/level2-freeze.txt`)
+- 2,000 kept reference files made again (204,894 single writes, all 946 combinations of screen, line and register): 0 differ. In the 268 files that had to be made again
+  no row changed either: there the opcode after the write is not visible.
+- Opcode check, seed 20261226: 23 of 829 interacting $D011 pairs (2.77%) have interaction only because of the opcode. **Passed, but close to the limit of 3%**, and
+  more than the 1.2% of the sample I had developed the fix on. With 829 pairs the uncertainty is about 1.1 points either way, so the true share may be above 3%.
+  It will be measured on a larger sample of the finished run.
+- CSEL, YSCROLL=2, colour, same-value and impossible-pair controls passed with the changed generator. Pilot: 4,995 random pairs twice, in another
+  order, by other emulators: 0 rows differ, 1,603 distinct pictures; 402 with interaction.
+- Emulator memory in the run: 43 MB after a start, 60-66 MB before a replacement, back to 43 MB, three rounds so far. The machine's free memory stays level. 221 rows a second.
+
+### 21. Interrupted by another program's memory use
+- After 1,325 of 4,288 chunks another job on the shared machine took some 10 GB. My six emulators and workers held about 200 MB in RAM. The memory watcher logged its stop, but the
+  stop itself did not work: `kill -TERM -- -GROUP` is not understood by dash's built-in kill. I had tested the watcher's readings, not its stop. Fixed, tried on a
+  dummy process, and the run stopped by hand. Finished chunks are written whole, so nothing is lost.
+- `search/supervise2.sh` goes on when 3,000 MB have been free for three minutes, and only if every frozen file still has its hash.
+
+### 22. After the run: a gap in the reference frames
+- Run finished: 3,782,016 rows, no failure, no emulator above 67 MB, frozen files unchanged. 6,000 random rows made again, half of them on machines with random power-on RAM: 0 differ.
+- The opcode test marked a pair with 24,628 pixels of interaction as "only because of the opcode". That could not be: three characters have no such size. The pair is a
+  noref row: a restore-alone frame was missing, and the test had managed to make it.
+- Cause: with YSCROLL=4 held from line 300 on, line 124 (or 244), in which my interrupt starts, is a bad line. The timed program can then start one or two cycles late, depending on where the
+  main loop was, and the search for the right delay found no solution. 15,258 frames were noted as unrealisable for this reason, not for a limit of the CPU. No frame
+  that was kept is wrong: each was accepted only after the trace showed the write where it belongs.
+- 54,412 rows have such a gap, 32,785 of them with interaction, which may be too high. The frozen rows stay as they are. `search/complete_refs.py` makes the missing frames
+  separately and scores these rows again with the unchanged scorer.
+
+### 23. Level 2 finished
+- Supplement: 12,124 missing restore-alone frames made (785 are real CPU limits, 829 could still not be landed), 54,412 rows scored again: 7,610 lose all interaction, 19,229 some, none gains.
+  Interaction > 0: 286,200 instead of 293,810.
+- The opcode share measured before (2.77% in the check, 2.3% in a first sample of 12,000) was itself too high, because the test also filled in missing frames.
+  On rows with complete references: 105 of 12,000 (0.9%), none above 512 pixels.
+- Eight rules read from 3.7.2 predict VCBASE for 39,040 rows: 0 differ.
+- I wrote sentences for the summary from the sheets and the rules, then checked them against pixels. Fourteen held. One about the sprites (restore of $D017 in cycle 15)
+  was wrong: I had taken it from the rules without measuring. The counter does not do what rules 7 and 8 say: 21 stays 21, 42 goes on to 45.
+- Surprise: P8. Without a single character read, the picture loses one text row and everything else stays in place, for 43 cycles less.
+- Surprise: P13. One write in one cycle, and the whole window is border.

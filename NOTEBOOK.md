@@ -232,3 +232,26 @@ C64 unless an entry says so.
   pin it down, so such effects have to be checked in the listing after every compiler change.
 - Also found: VICE grew from 42 to 196 MB in 53 minutes under the search's load. Emulators are now replaced regularly.
 - The check for the false share could not fail and always used the same sample. Both had to change before the run.
+
+### 29. Level 2 finished
+- 3,782,016 pairs of a write and its restore, 3,105,203 run. 286,200 (9.2%) show something that neither write shows alone,
+  99.5% of them through `$D011`. Recounted here from the raw rows: same numbers. Frozen files unchanged, transcript of the
+  search agent clean (no demoscene source, no catalogue).
+- **Seven of the eleven registers never interact**, at the gaps and lines tried. That is a result too: for those, a pair
+  does nothing its halves do not do.
+- Nearly all the large effects are one mechanism: when the VIC decides that a line is a bad line. Eight formulas from Bauer's rules
+  give the video counter for 39,040 rows without a miss. The search did not find a new mechanism here.
+- The useful part is the *dials*: moving one write by one cycle moves the picture by one character. And two effects that
+  give time back: a text row disappears and the CPU gains 43 cycles, everything else stays in place (P8).
+- Repeated in C with predictions written into the check first: P1 for all 39 positions, P3, P8, P13.
+- **My first P13 test failed because of the test:** the value I held made line 51 a bad line, which delayed the write by a whole
+  line. While correcting it I saw that the report was wrong as well: "one cycle only" was the last cycle the search had tried.
+  A limit of the search space had been written down as a property of the chip.
+- **A gap found after the run:** 15,258 reference frames had been noted as impossible although the CPU can do them, so 54,412 pairs
+  were compared without one frame. It showed because a test called a 24,628-pixel effect "only three characters".
+  The frozen rows were kept, the missing frames made separately, and those rows scored again: 7,610 lost all their interaction, none gained.
+  Both columns are in the summary. 6,416 rows still lack a frame.
+- The opcode check passed at 2.77% with a limit of 3%, too close for comfort. On rows with complete references it is 0.9%.
+- The run stopped once when another program filled the memory. The watcher noticed, but its own stop command was wrong: only its
+  readings had been tested, never its stop.
+- Still closed: the catalogue. Jolyon picks first, so that "known" or "new" does not influence the choice.
