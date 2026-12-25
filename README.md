@@ -20,7 +20,7 @@ Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blan
 | `lab/` | the runner, the VICE session driver, `cyc.h` (delays in C), the lab's self-test |
 | `calib/` | the calibration programs and their checks |
 | `findings/` | a small repro for each compiler defect, and a status check |
-| branch `catalogue` | the catalogue of known tricks. **The search agent must not read it** |
+| branch `catalogue` (not published yet) | the catalogue of known tricks. **The search agent must not read it** |
 
 Checks, each well under a minute:
 
@@ -34,3 +34,12 @@ Checks, each well under a minute:
 
 Needs `oscar64`, `x64sc` 3.7.1 with the C64 ROMs, and Python 3 with numpy and Pillow. No X server.
 Everything here is verified in the emulator only, never yet on a real C64.
+
+Calibration, from the emulator: a stable raster interrupt, side borders without bad lines, side borders with a text
+screen.
+
+![Three emulator frames](docs/img/calibration.png)
+
+The first search level, one register write per frame: [summary](results/level1-summary.md),
+[pictures](results/sheets/described_1.png). Nothing in it has been compared with the known tricks yet, so
+nothing in it is claimed to be new.
