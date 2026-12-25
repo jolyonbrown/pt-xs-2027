@@ -10,6 +10,7 @@ import concurrent.futures as cf
 import hashlib
 import os
 import pickle
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +25,7 @@ import vice  # noqa: E402
 # The reference pictures (127 C programs) are the slow part. Cached under a hash of everything they are made from.
 _src = b"".join(open(os.path.join(E.ROOT, f), "rb").read()
                 for f in ("calib/side_border.c", "lab/include/cyc.h", "calib/check_surprise.py", "lab/run.py", "lab/vice.py"))
+_src += open(os.path.realpath(shutil.which("oscar64")), "rb").read()      # a new compiler means new programs
 CACHE = os.path.join(E.ROOT, "build", f"calib_c-{hashlib.sha256(_src).hexdigest()[:12]}.pickle")
 
 

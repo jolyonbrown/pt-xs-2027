@@ -1,8 +1,8 @@
 # What Oscar64 could and could not do for cycle-exact C
 
 Compilers compared: the release v1.32.273 (`oscar64-plain`), the NetHack port's patched build
-(`oscar64`, 131 commits on that release; the one we use), and upstream `main` at 767a772
-(2026-12-24, built today). Repros: `findings/*.c`. Status of all of them: `findings/check.py`.
+(`oscar64`, 132 commits on that release since 2026-12-25; the one we use), and upstream `main` at 767a772
+(2026-12-24, built that day). Repros: `findings/*.c`. Status of all of them: `findings/check.py`.
 
 ## Verdict so far
 
@@ -15,19 +15,19 @@ checked in the listing and the trace, because the compiler broke the timing with
 | | What happens | Release | Our build | Upstream main | Workaround |
 |---|---|---|---|---|---|
 | F1 | A volatile read whose value is not used is deleted: `(void)*p;`, `*p;`, `s.a;` | all three | all three | `*p;` and `s.a;` still deleted, `(void)*p;` fixed | read into an unused local: `READ()` in `cyc.h` |
-| F2 | `__hwinterrupt` saves Y when the handler uses X and the reverse, destroying the interrupted program's register | wrong | wrong | fixed | use both registers in the handler; `lab/run.py` refuses any listing with the fault |
+| F2 | `__hwinterrupt` saves Y when the handler uses X and the reverse, destroying the interrupted program's register | wrong | fixed (commit 132) | fixed | for the release: use both registers in the handler; `lab/run.py` refuses any listing with the fault |
 | F3 | One of several indexed volatile reads through two live indices disappears | lost | lost | fixed | read the listing |
 
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
-**Candidates for upstream:** only what is left of F1. F2 and F3 are fixed there already. For our own
-build, F2 is a one-line backport. The NetHack session agrees on the merits; adding it is Jolyon's decision,
-which that session will put to him with its test results. One shared compiler, not a separate one for the demo.
+**Candidates for upstream:** only what is left of F1. F2 and F3 are fixed there already. In our own
+build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that
+they also come out right with the release. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
 
-The NetHack port tracks F1, F2 and F3 as compat rows 129 to 131 (repros r119 to r121). It reports that the F2 fix
-passed Oscar64's autotest, and that of its repros only the one for F2 changed status; adding it waits for Jolyon.
+The NetHack port tracks F1, F2 and F3 as compat rows 129 to 131 (repros r119 to r121). It reports that the
+compiler with the F2 fix passes Oscar64's autotest, and that of its repros only the one for F2 changed status.
 
 **Reported by that session, not reproduced here:** reading a function's own code bytes through
 `(const unsigned char *)(unsigned)f` crashes the compiler (its row 132, repro r122). This matters if the demo ever

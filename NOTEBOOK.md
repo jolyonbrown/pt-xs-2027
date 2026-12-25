@@ -202,3 +202,12 @@ C64 unless an entry says so.
   the restore comes after X=335. Bauer 3.9 gives all of these numbers; checked by hand here.
 - The control was corrected after the fact, before the freeze, and is recorded as a failed prediction. The scorer was not
   changed.
+
+### 27. The compiler was updated: F2 is fixed in our build
+- Commit 132 of the shared Oscar64 build, approved by Jolyon. `findings/check.py` now says "ok" for F2; F1 and F3 are open.
+- Seven timing programs, among them the search harness, come out byte-identical to those of the old compiler. All seven
+  checks were run again anyway, next to the level 2 preparations, and pass with the same numbers.
+- On the first try three of them ran into a time limit: five checks at once on two cores. Not a failure of the programs,
+  but a check that is stopped has shown nothing, so they were run again one by one.
+- The harness check caches pictures of C programs. Its key now includes the compiler, since a new compiler can mean new
+  programs.
