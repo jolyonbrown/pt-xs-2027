@@ -176,3 +176,10 @@ C64 unless an entry says so.
 - `calib/vborder.c` with `-d LINE=251 -d WAIT=45 -d RESTORE=30` clears RSEL in line 251, cycle 3, after x64sc's
   comparison and before the ones in Bauer's text. x64sc shows a normal picture with borders above and below. If
   the text as we read it is right, those borders are missing. Kept for the hardware session, whenever that is.
+
+### 24. Level 2 approved and started; first push
+- Jolyon approved level 2 with three changes, fixed before the run: rank by what a pair does beyond its two single
+  writes, keep one archive per register, and thin the 64 `$D011` values that clear DEN to 8. The last one is a
+  known blind spot: combinations that need DEN clear and another changed bit are not tried.
+- The first public push is branch `lab`. The catalogue is not pushed: nobody here has read it, so nobody has checked
+  how closely it follows its sources. That has to happen before it is published.
