@@ -183,3 +183,13 @@ C64 unless an entry says so.
   known blind spot: combinations that need DEN clear and another changed bit are not tried.
 - The first public push is branch `lab`. The catalogue is not pushed: nobody here has read it, so nobody has checked
   how closely it follows its sources. That has to happen before it is published.
+
+### 25. A second wrong control, caught before the run
+- I had asked level 2 to show that the cycle 11 effect needs both of its writes. The search agent measured it and
+  objected: the restore alone, from a frame that already held CSEL=0, gives the same picture. It is right. At the
+  first comparison CSEL is 0 and at the second it is 1 again (Bauer 3.9); how it became 0 does not matter.
+- Replaced before the big run by a prediction from the bad line rules, checked by hand by both of us: a pair of
+  YSCROLL writes in line 130 that starts one text row twice, which neither write does alone.
+- A gap this exposed in level 1: it only tried single writes that *start from the base value*. A restore is a single
+  write from another value, so "explained by the restore alone" does not mean "seen before". Level 2 lists those
+  effects separately, so that the ranking cannot hide them.

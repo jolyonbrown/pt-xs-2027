@@ -201,3 +201,8 @@ Proposed for level 2, to be decided before it runs:
 3. For `$D011`, thin out the 64 values that clear DEN to 8, one per YSCROLL. These writes fill the score with
    one behaviour. Risk: a combination that needs DEN clear *and* a mode bit would be missed.
 4. Record stolen cycles per line and the row counter per line, which level 1 did not.
+
+**Fixed before the level 2 run:** "beyond its two single writes" means not explained by the static frames, by the first
+write left standing, or by the restore alone from a frame that held the first value. Cycle 11 then has interaction 0, since the
+restore alone produces it. Effects of that kind get a list of their own; level 1 could not see them, because all its
+writes started from the base value.
