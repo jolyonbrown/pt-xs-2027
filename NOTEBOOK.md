@@ -299,3 +299,5 @@ What went wrong:
 - **The lab itself had a rare hang.** Linux can connect a socket to itself when the port called is in the range used for outgoing connections and nobody listens yet. Ours were. One run
   hit it and then waited for ever. Ports now come from below that range, and a dead emulator is noticed.
 - Seven check scripts could not be started as the README says: not executable. Until now they had always been run through `python3`.
+- Added afterwards: upstream `main` (767a772) keeps all four reads of the new F3 repro at -O1, -O2 and -O3; the release and our build lose two at each. So F3 in both
+  forms would be a backport, not a contribution. The NetHack port files the new form as repro r124.

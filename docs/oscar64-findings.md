@@ -18,7 +18,7 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F1 | A volatile read whose value is not used is deleted: `(void)*p;`, `*p;`, `s.a;` | all three | all three | `*p;` and `s.a;` still deleted, `(void)*p;` fixed | read into an unused local: `READ()` in `cyc.h` |
 | F2 | `__hwinterrupt` saves Y when the handler uses X and the reverse, destroying the interrupted program's register | wrong | fixed (commit 132) | fixed | for the release: use both registers in the handler; `lab/run.py` refuses any listing with the fault |
 | F3 | One of several indexed volatile reads through two live indices disappears | lost | lost | fixed | read the listing |
-| F3, second form | Four volatile reads through **one** index: the two in the middle disappear, if the index came from an ordinary variable (`findings/f3b_lost_reads_one_index.c`) | lost | lost | not tried | declare the variables volatile |
+| F3, second form | Four volatile reads through **one** index: the two in the middle disappear, if the index came from an ordinary variable (`findings/f3b_lost_reads_one_index.c`) | lost | lost | fixed | declare the variables volatile |
 
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
@@ -28,7 +28,7 @@ build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here 
 they also come out right with the release. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
 
-The NetHack port tracks F1, F2 and F3 as compat rows 129 to 131 (repros r119 to r121). It reports that the
+The NetHack port tracks F1, F2 and F3 as compat rows 129 to 131 (repros r119 to r121, and r124 for the second form of F3). It reports that the
 compiler with the F2 fix passes Oscar64's autotest, and that of its repros only the one for F2 changed status.
 
 **Reported by that session, not reproduced here:** reading a function's own code bytes through
