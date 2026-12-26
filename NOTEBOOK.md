@@ -301,3 +301,26 @@ What went wrong:
 - Seven check scripts could not be started as the README says: not executable. Until now they had always been run through `python3`.
 - Added afterwards: upstream `main` (767a772) keeps all four reads of the new F3 repro at -O1, -O2 and -O3; the release and our build lose two at each. So F3 in both
   forms would be a backport, not a contribution. The NetHack port files the new form as repro r124.
+
+### 32. The combination search
+- Approved by Jolyon. Plan with limits, scenes and score committed before the run (`docs/combination-plan.md`). **Not blind:** the blocks come from the catalogue and I had read it.
+- **145,417 frames, no surprise that lasted.** The parts add up exactly. Only open borders showed more, and two known rules explain every pixel of all 26,743 cases.
+  A search that finds nothing is a result here because the alternative was tested: the explanation had to predict each picture, not just sound right.
+- **What it did give: a table of what fits.** The limit is always the CPU's time, never the picture. Sprites 4-7 go with everything. A partial row and the DMA delay each cost one line of
+  open side border, because the CPU is stopped until cycle 55 and the write is due in 56.
+- **Both blocks now run in one frame of one C program**, right at the first attempt: 160 random settings, every pixel as predicted. It needed the blocks to be freed of YSCROLL 3 and one common moment
+  at which both change.
+- **The scheduler made it possible.** A write is a window of cycles, not a delay. A program that knows when the VIC stops the CPU places up to 500 writes a frame in 5 ms. All the frames it built
+  landed exactly as planned. It may be useful for the demo itself.
+
+What went wrong, and what surprised me:
+- **"Seven sprites beside an open border on a bad line" was nearly a headline.** It was true for one line alone and useless. Asked properly, for eight lines running, my scheduler said three, by counting on paper
+  I said five, and the test said four, as a CSDB thread had said in 2016. My count had forgotten that a write takes a cycle too.
+- **The most useful picture, rows made of two screens, is known.** The article we already cite for P4 changes `$D018` too. My catalogue entry did not mention that; reading the page again did.
+- **A bank switch seemed to act five characters too far to the right.** It did not act at all: all four banks held the same letters, and the score only saw that the other bank's picture had not come. So the test
+  was blind for mid-row bank changes.
+- **29 pictures did not fit the model, all in bank 3.** There the idle pattern is `$FFFF`: the high byte of my own interrupt vector was on the screen.
+- **I overloaded the computer** by running old checks beside the search. Two failed, one with a clear timeout, one looking like a crashed C64, because that check took any error for a crash. It now tells
+  them apart, and both pass on a quiet machine.
+- One of my own controls could not fail: "move a write by one cycle" did nothing in the scene without partial rows. The check reported it.
+- The entry lint from entry 31 caught a wrong constant I had copied from the old harness.

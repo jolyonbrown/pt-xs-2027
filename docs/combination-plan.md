@@ -74,4 +74,11 @@ If 1 to 4 fail, nothing is run.
 
 ## 7. Changes after the start
 
-None yet.
+Nothing in sections 3 to 5 was changed once the run had begun. Around it:
+
+1. **Before the run:** no `$D016` writes in the two scenes with open side borders, which need that register themselves. 133,056 extra writes instead of 145,152.
+2. **After it, question 1:** the first version asked whether *one* bad line could be open beside sprites and answered seven. That line alone is of no use, so the question became
+   "eight lines running". The scheduler then said three, because it loads a value before every write. `combo/sideborder.py` keeps both values in registers: four. `DEC $D016` was added for ordinary lines.
+3. **After it, question 2:** the plan was to look at one combination of each group. Instead two rules were tested on all of them (`combo/explain.py`), with the 8 pixels of tolerance at a
+   switch that the frozen score has.
+4. **After it, question 3:** likewise a model of the row buffer for all `$D018` and `$DD00` writes (`combo/explain_writes.py`).

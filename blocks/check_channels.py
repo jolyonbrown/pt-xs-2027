@@ -21,7 +21,8 @@ def job(a):
         for _ in range(60): s.next_frame()
         m = s.mem(0x4000, 0x4000, ram)
         res = sum(m[i] != ((0x4000 + i) >> 3) & 255 for i in range(0x4000))
-    except vice.ViceError:
+    except vice.ViceError as e:
+        if 'no answer' in str(e): raise                   # an overloaded computer, not a crashed C64
         res = 'CRASH'
     finally:
         s.close()

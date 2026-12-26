@@ -45,11 +45,11 @@ def blocks(cfg):
     return position(*pos) + rows(mode, y, 74 + pos[2]), y
 
 
-def side(lines, need=False):
+def side(lines, need=False, narrow=0):
     out = []
     for ln in lines:
         back = Ev(T(ln, 57), T(ln + 1, 54), D016, 0x08)
-        out += [Ev(T(ln, 56), T(ln, 56), D016, 0x00, opt=not need, pair=back), back]
+        out += [Ev(T(ln, 56), T(ln, 56), D016, narrow, opt=not need, pair=back), back]
     return out
 
 
@@ -57,8 +57,9 @@ def updown(y):
     return [Ev(T(249, 1), T(250, 50), D011, 0x10 | y), Ev(T(252, 1), T(255, 63), D011, 0x18 | y)]
 
 
-def build(cfg, sprites=0, sy=0, open_side=False, open_ud=False, lines=None, extra=(), opened=None, edit=None):
+def build(cfg, sprites=0, sy=0, open_side=False, open_ud=False, lines=None, extra=(), opened=None, edit=None, narrow=0):
     """The whole frame. lines: these lines have the side border open where possible (for the reference without blocks).
+    narrow: the $D016 value that opens; 7 can be reached with DEC, which works one cycle later than STA in a stop.
     opened: exactly these, or it does not fit (for an extra write in a scene).
     Returns dict(code, plan, end, opened)."""
     ev, y = blocks(cfg)
@@ -70,7 +71,7 @@ def build(cfg, sprites=0, sy=0, open_side=False, open_ud=False, lines=None, extr
     if lines is not None:
         ev = ev + side(lines)
     elif opened is not None:
-        ev = ev + side(opened, need=True)
+        ev = ev + side(opened, need=True, narrow=narrow)
     elif open_side:
         ev = ev + side(range(51, 291 if open_ud else 251))
     ev = close(ev + list(extra))

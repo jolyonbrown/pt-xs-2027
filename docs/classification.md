@@ -30,6 +30,9 @@ is meant to run on.
 the triggering write changes, the "channel" of Akesson's VSP Lab. With a safe channel 0 of 25 runs were damaged, with an unsafe one 31 of 31. Which channels are safe has to be found out
 on each real machine, and VICE's model also has machines with hardly any (one of the eight had only one).
 
+**The combination search** (`results/combination-summary.md`) found nothing new either. P4 with a `$D018` write before it gives rows made of two screens; that is known too
+(Bumbershoot, same article).
+
 ## Everything else
 
 Numbers in the last column are catalogue entries (branch `catalogue`, not published).
