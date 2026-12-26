@@ -35,7 +35,7 @@ def cap_memory():  # some Oscar64 bugs grow without bound (NetHack port, compat 
     resource.setrlimit(resource.RLIMIT_AS, (3_000_000_000, 3_000_000_000))
 
 
-def compile_c(src, outdir, flags=FLAGS, defines=(), allow_bad_irq=False):
+def compile_c(src, outdir, flags=FLAGS, defines=(), allow_bad_irq=False, allow_page_cross=False):
     name = os.path.splitext(os.path.basename(src))[0]
     os.makedirs(outdir, exist_ok=True)
     prg = os.path.join(outdir, name + ".prg")
@@ -49,6 +49,9 @@ def compile_c(src, outdir, flags=FLAGS, defines=(), allow_bad_irq=False):
     bad = lint_interrupts(prg)
     if bad and not allow_bad_irq:
         raise SystemExit("compiler bug F2: " + "; ".join(bad) + f" ({prg[:-4]}.asm)")
+    crossed = lint_pages(prg)
+    if crossed and not allow_page_cross:
+        raise SystemExit("branch across a page in timed code (F8): " + "; ".join(crossed))
     return prg, cmd, r.stdout + r.stderr
 
 
@@ -72,6 +75,34 @@ def lint_interrupts(prg):
             if m:
                 ops.append(m[1])
     return bad
+
+
+def lint_pages(prg):
+    """Taken branches that cross a page in interrupt handlers and in what they call.
+
+    Such a branch costs a cycle more, without a warning from the compiler (findings, F8)."""
+    funcs, name = {}, None
+    with open(prg[:-4] + ".asm") as f:
+        for line in f:
+            m = re.match(r"^([A-Za-z_]\w*): ; ", line)
+            if m:
+                name = m[1]
+                funcs[name] = dict(rti=False, calls=[], cross=[])
+            m = re.match(r"^([0-9a-f]{4}) : (?:[0-9a-f_]{2} ){3}([A-Z]{3})\b(?: \$([0-9a-f]{4}))?(?:.*; \((\w+))?", line)
+            if m and name:
+                fn, pc, op = funcs[name], int(m[1], 16), m[2]
+                fn["rti"] |= op == "RTI"
+                if op == "JSR" and m[4]:
+                    fn["calls"].append(m[4])
+                if op in ("BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ") and (pc + 2) >> 8 != int(m[3], 16) >> 8:
+                    fn["cross"].append(f"{name}: {op} at ${pc:04x} to ${m[3]}")
+    todo, seen = [n for n, v in funcs.items() if v["rti"]], set()
+    while todo:
+        n = todo.pop()
+        if n in funcs and n not in seen:
+            seen.add(n)
+            todo += funcs[n]["calls"]
+    return [c for n in sorted(seen) for c in funcs[n]["cross"]]
 
 
 def labels(prg):
