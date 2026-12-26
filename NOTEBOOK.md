@@ -324,3 +324,9 @@ What went wrong, and what surprised me:
   them apart, and both pass on a quiet machine.
 - One of my own controls could not fail: "move a write by one cycle" did nothing in the scene without partial rows. The check reported it.
 - The entry lint from entry 31 caught a wrong constant I had copied from the old harness.
+
+### 33. A label that turns into a function (F11, from the NetHack session)
+- The NetHack session reported that `jmp done` in an `__asm` block went to NetHack's own `done()` and crashed the C64. Reproduced here, with two additions: the release sends *branches* to the wrong place too, and
+  upstream main still does it, silently for a `jmp` alone, with an error if the block also branches to the label.
+- We have no labels in `__asm`, so nothing here changes. For the demo: prefix every label.
+- My first attempt did not show the fault, because my second file declared the function and the compiler then reports a duplicate label. The dangerous case is the function the file knows nothing about.

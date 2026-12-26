@@ -19,11 +19,15 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F2 | `__hwinterrupt` saves Y when the handler uses X and the reverse, destroying the interrupted program's register | wrong | fixed (commit 132) | fixed | for the release: use both registers in the handler; `lab/run.py` refuses any listing with the fault |
 | F3 | One of several indexed volatile reads through two live indices disappears | lost | lost | fixed | read the listing |
 | F3, second form | Four volatile reads through **one** index: the two in the middle disappear, if the index came from an ordinary variable (`findings/f3b_lost_reads_one_index.c`) | lost | lost | fixed | declare the variables volatile |
+| F11 | In an `__asm` block, `jmp label` (or `jsr`) goes to a global **function** of the same name if a file compiled earlier defines one. No message (`findings/f11_label_taken_by_function_*.c`) | wrong; a branch to that label in the same block goes wrong too | wrong; branches are right | wrong and silent for a `jmp` alone; an error (3027) if the block also branches to the label | give labels a prefix no function has |
+
+**F11** was found by the NetHack session (its row 134, repro r125) and reproduced here on 2026-12-26. Nothing in this repository is affected: the only `__asm`
+is the empty one of F9. If the function is declared or defined earlier in the *same* file, all three compilers report a duplicate label (3023) instead.
 
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
-**Candidates for upstream:** only what is left of F1. F2 and F3 are fixed there already. In our own
+**Candidates for upstream:** what is left of F1, and F11. F2 and F3 are fixed there already. In our own
 build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that
 they also come out right with the release. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
