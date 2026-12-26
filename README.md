@@ -15,6 +15,7 @@ Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blan
 | `docs/search-proposal.md` | how to search VIC-II timing space |
 | `results/level1-summary.md`, `SEARCHLOG.md` | the first search level: results, and the search agent's own log |
 | `results/level2-summary.md` | the second search level: a write and its restore |
+| `docs/classification.md` | what the search found, compared with the known tricks |
 | `search/` | the search harness, scorer and checks |
 | `docs/search-agent-brief.md` | rules for the agent that will run the search |
 | `docs/oscar64-findings.md` | where C and the compiler got in the way |
@@ -31,7 +32,8 @@ Checks, each well under a minute:
     calib/check_side_border.py       # side border, write swept over all 63 cycles
     calib/check_vborder.py           # when the top and bottom of the window are decided
     calib/check_opcode_colour.py     # a late bad line shows the next opcode as a colour
-    calib/check_two_writes.py        # four level 2 results, repeated in C
+    calib/check_two_writes.py        # six level 2 results, repeated in C
+    calib/check_vsp_bug.py           # which of them damage memory when VICE emulates the VSP bug
     calib/check_surprise.py          # the search's scoring idea, on known data
     findings/check.py                # compiler defects
 
@@ -43,6 +45,6 @@ screen.
 
 ![Three emulator frames](docs/img/calibration.png)
 
-The first search level, one register write per frame: [summary](results/level1-summary.md),
-[pictures](results/sheets/described_1.png). Nothing in it has been compared with the known tricks yet, so
-nothing in it is claimed to be new.
+The search so far: one write per frame ([summary](results/level1-summary.md), [pictures](results/sheets/described_1.png)) and a
+write with its restore ([summary](results/level2-summary.md), [pictures](results/sheets/level2-described_1.png)). Compared with the known tricks,
+**nothing it found is new**; it rediscovered 26 of the 32 it could have found ([classification](docs/classification.md)).

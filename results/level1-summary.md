@@ -3,6 +3,8 @@
 Every picture here is from x64sc 3.7.1 (PAL, 6569R3). Nothing has been run on hardware.
 **E0** = it happens in x64sc. **E1** = it also follows from a rule in the hardware text (section given).
 
+Compared with the known tricks on 2026-12-26: nothing is new, see `../docs/classification.md`.
+
 ## Result in short
 
 | | |

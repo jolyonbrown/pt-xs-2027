@@ -179,7 +179,7 @@ be impressive.
 2. Repeat the calibration sweeps through it. Check: 56 and 11, nothing else.
 3. Level 1. Stop and look at the size of the "surprising" region before spending on level 2.
 4. Level 2, freeze, contact sheets, your picks.
-5. Open the catalogue, classify, compute recall.
+5. Open the catalogue, classify, compute recall. Done 2026-12-26: `docs/classification.md`.
 6. Decide about level 3.
 
 ## 9. After level 1 (added 2026-12-25; sections 1 to 8 are unchanged)

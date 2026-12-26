@@ -7,13 +7,13 @@ The exact space and all definitions, written before the run: `level2-space.md`. 
 ## Added after the import: checks and corrections by the coordinating session
 
 - **Recount** from the raw rows with a separate script: the same totals, classes and picture count.
-- **Repeated in C**, without the search code (`calib/check_two_writes.py`, 12 predictions, all hold): P1 for all 39 restore cycles, P3, P8 and P13.
+- **Repeated in C**, without the search code (`calib/check_two_writes.py`, all predictions hold): P1 for all 39 restore cycles, P3, P8 and P13.
 - **P13 is not limited to one cycle.** Cycle 63 of line 51 was the last position the search tried. By 3.9 rule 3, any change from RSEL=0 to 1
   after the comparison in line 51 and before the one in line 55 misses both. Confirmed in C: closed for line 51 cycle 63, line 52 cycle 1 and line 54 cycle 30;
   open for line 51 cycle 62 and line 56 cycle 1.
-- **P11, restore in cycle 15:** both counter values (21 stays 21, 42 goes on to 45) fit a formula for this case that I remember,
-  `((a & b) & $2A) | ((a | b) & $15)`, with a = MCBASE and b = MC. So it is probably documented; a source still has to be found.
-- **None of this is classified yet** as known, a variation or new. "E1" means that the documented rules give it, not that anyone has used it.
+- **P11, restore in cycle 15:** documented after all. Both counter values follow from the VICE team's correction of rules 7 and 8 (sprite crunch).
+- **P2 and P4 repeated in C** as well (2026-12-26).
+- **Compared with the known tricks** on 2026-12-26: nothing is new. See `../docs/classification.md`. "E1" in the tables only means that the documented rules give it.
 - The raw rows (49 MB) are not in the repository. Their hashes are in `level2-raw-sha256.txt`. The scripts can make them again.
 
 ## Result in short

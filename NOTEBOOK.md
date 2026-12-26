@@ -255,3 +255,18 @@ C64 unless an entry says so.
 - The run stopped once when another program filled the memory. The watcher noticed, but its own stop command was wrong: only its
   readings had been tested, never its stop.
 - Still closed: the catalogue. Jolyon picks first, so that "known" or "new" does not influence the choice.
+
+### 30. The catalogue is open: nothing new, 26 of 32 rediscovered
+- Order of events: levels 1 and 2 frozen and pushed; I proposed P1, P4 and P8 as picks; Jolyon confirmed them; then the catalogue was opened. All in `docs/classification.md`.
+- **P1 is DMA delay (VSP), P8 is a linecrunch, P4 is a variation of a partial rescan.** No find is new. An exhaustive search of one
+  and two writes rediscovers the 1980s, which is what a working search should do first.
+- **Recall 26 of 32**, by my own count. Five are invisible to the score, because it only sees pixels that no ordinary picture explains. Two known
+  tricks were in the data with a score and nobody had noticed them.
+- **P1 can corrupt memory on real machines, and I had recommended it without that warning.** With VICE's emulation of the fault on, 5 of 8 runs were damaged, 4 crashed.
+  P3, P4 and P8: none. The proposal had asked for this rerun; it should have come before the recommendation.
+- My first version of that memory check was wrong: even the normal picture "changed" 640 bytes, because the first snapshot was taken during
+  set-up. The control showed it.
+- Going back to the original sources paid off: the catalogue files linecrunch under a different timing than the one Codebase64's own
+  routine uses, so by the catalogue alone P8 would have looked unlisted.
+- Our data correct the catalogue in three places, among them the cycle numbers of a VICE test program.
+- `docs/classification.md` names tricks. It must not be copied to a search agent that has to stay blind.
