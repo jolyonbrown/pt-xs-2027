@@ -34,8 +34,9 @@ def job(name, frames, seed, defs, rsel):
         ram, io, rom = s.bank('ram'), s.bank('io'), s.bank('rom')
         vm, col = s.mem(0x400, 1024, ram), s.mem(0xd800, 1024, io)
         for f in range(frames):
-            s.next_frame()
-            p = tuple(s.mem(lab['shown_rows'], 3, ram))
+            s.run_to_line(60)                             # inside the interrupt: `pos` is the set on show
+            p = tuple(s.mem(lab['pos'] + 32, 3, ram))
+            s.run_to_line(0)
             w, h, px = s.display()
             a = np.frombuffer(px, np.uint8).reshape(h, w)
             e = expected(vm, col, FONT, *p, rsel)
@@ -45,7 +46,9 @@ def job(name, frames, seed, defs, rsel):
                 if first is None: first = px; run.save_png(str(out / 'bad.png'), w, h, px, s.palette())
     finally:
         s.close()
-    rows = [t for t in vice.parse_trace(s.monlog) if t['op'] == 'store']
+    rows = vice.parse_trace(s.monlog)
+    end = max(t['fid'] for t in rows)
+    rows = [t for t in rows if t['op'] == 'store' and end - frames <= t['fid'] < end]     # not the set-up
     at = collections.Counter(run.bauer(t['line'], t['cycle']) for t in rows)
     trig = {c for (l, c) in at if l == 73}
     return dict(bad=bad, seen=seen, crunch={c for (l, c) in at if 48 <= l <= 71}, line73=trig)

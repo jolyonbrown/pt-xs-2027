@@ -58,9 +58,12 @@ class ViceError(Exception):
 
 def free_port():
     """A random port that is free right now. Random rather than counted: forked workers would
-    share the counter. A clash is still possible, so Session checks whose emulator answered."""
+    share the counter. A clash is still possible, so Session checks whose emulator answered.
+    Below the range Linux uses for outgoing connections: see _connect."""
+    with open("/proc/sys/net/ipv4/ip_local_port_range") as f:
+        top = min(60000, int(f.read().split()[0]))
     while True:
-        port = 20000 + secrets.randbelow(40000)
+        port = 20000 + secrets.randbelow(top - 20000)
         with socket.socket() as s:
             try:
                 s.bind(("127.0.0.1", port))
@@ -118,6 +121,11 @@ class Session:
         while True:
             try:
                 sock = socket.create_connection(("127.0.0.1", port), timeout=1)
+                if sock.getsockname() == sock.getpeername():
+                    # Before VICE listens, Linux may give our end the very port we are calling,
+                    # and the socket is then connected to itself.
+                    sock.close()
+                    raise OSError("connected to itself")
                 sock.settimeout(8)
                 return sock
             except OSError:
@@ -135,8 +143,10 @@ class Session:
             ready, _, _ = select.select([s for s in (self.sock, self.text) if s], [], [], 8)
             if not ready:
                 raise ViceError("no answer from VICE for 8 s")
-            if self.text in ready:
-                self.text.recv(1 << 20)
+            if self.text in ready and not self.text.recv(1 << 20):
+                self.text.close()          # VICE is gone: do not spin on a closed connection
+                self.text = None
+                raise ViceError("VICE exited (cycle limit reached, or CPU JAM); see vice.log")
             if self.sock not in ready:
                 continue
             try:
@@ -285,7 +295,8 @@ class Session:
         except (ViceError, OSError):
             pass
         self.sock.close()
-        self.text.close()
+        if self.text:
+            self.text.close()
         try:
             self.proc.wait(10)
         except subprocess.TimeoutExpired:

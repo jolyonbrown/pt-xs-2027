@@ -49,6 +49,11 @@ def compile_c(src, outdir, flags=FLAGS, defines=(), allow_bad_irq=False, allow_p
     bad = lint_interrupts(prg)
     if bad and not allow_bad_irq:
         raise SystemExit("compiler bug F2: " + "; ".join(bad) + f" ({prg[:-4]}.asm)")
+    wrong = lint_stabilise(prg)
+    if wrong:                      # the source can leave it to us with STABILISE(ENTRY)
+        if not any(d.startswith("ENTRY=") for d in defines):
+            return compile_c(src, outdir, flags, [*defines, f"ENTRY={wrong[0][0]}"], allow_bad_irq, allow_page_cross)
+        raise SystemExit("; ".join(w[1] for w in wrong) + f" ({prg[:-4]}.asm)")
     crossed = lint_pages(prg)
     if crossed and not allow_page_cross:
         raise SystemExit("branch across a page in timed code (F8): " + "; ".join(crossed))
@@ -74,6 +79,31 @@ def lint_interrupts(prg):
             m = re.match(r"^[0-9a-f]{4} : (?:[0-9a-f_]{2} ){3}([A-Z]{3})\b", line)
             if m:
                 ops.append(m[1])
+    return bad
+
+
+def lint_stabilise(prg):
+    """STABILISE(latest) in an interrupt handler: is `latest` right for the registers this handler saves first?
+
+    The timer reads 54 - n at the latest possible entry when n cycles of saving come before it (41 with the usual 13)."""
+    cost = {"PHA": 3, "TXA": 2, "TYA": 2, "LDA": 3}      # LDA zp: a zero-page byte to be saved
+    bad, name, n = [], None, 0
+    with open(prg[:-4] + ".asm") as f:
+        lines = list(f)
+    for i, line in enumerate(lines):
+        m = re.match(r"^([A-Za-z_]\w*): ; ", line)
+        if m:
+            name, n = m[1], 0
+        m = re.match(r"^[0-9a-f]{4} : (?:[0-9a-f_]{2} ){3}([A-Z]{3})\b *(\S*)", line)
+        if not m or n is None:
+            continue
+        if m[1] == "LDA" and m[2] == "$dd04":
+            k = re.search(r"SBC #\$([0-9a-f]{2})", "".join(lines[i:i + 12]))
+            if k and int(k[1], 16) != 54 - n:
+                bad.append((54 - n, f"{name}: STABILISE({int(k[1], 16)}) should be STABILISE({54 - n})"))
+            n = None
+        else:
+            n = n + cost[m[1]] if m[1] in cost else None
     return bad
 
 

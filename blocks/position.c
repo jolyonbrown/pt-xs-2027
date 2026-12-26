@@ -6,14 +6,13 @@
 #ifndef CHANNEL
 #define CHANNEL 7
 #endif
-__export volatile char rows, chars, fine, frames, shown_rows, shown_chars, shown_fine;
+volatile char rows, chars, fine, frames;
 char work[256];
 
 __hwinterrupt void irq(void)
 {
-	STABILISE(41);
+	STABILISE(ENTRY);
 	POSITION();
-	shown_rows = rows; shown_chars = chars; shown_fine = fine;
 	frames++;
 	vic.intr_ctrl = 0xff;
 }
@@ -61,7 +60,7 @@ int main(void)
 #ifdef FILL                               // for check_channels.py: bytes that differ within every page
 	for (char * q = (char *)0x4000; q != (char *)0x8000; q++) *q = (unsigned)q >> 3;
 #endif
-	next();
+	next(); pos_take();
 	while (vic.raster != 255) ;
 	while (vic.raster != 0) ;
 	*(vbyte *)0xdd04 = 62;

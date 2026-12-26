@@ -19,6 +19,7 @@ Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blan
 | `search/` | the search harness, scorer and checks |
 | `docs/search-agent-brief.md` | rules for the agent that will run the search |
 | `docs/oscar64-findings.md` | where C and the compiler got in the way |
+| `lab/include/blocks.h`, `blocks/` | reusable effects in C with parameters that may change every frame, their test programs and checks |
 | `lab/` | the runner, the VICE session driver, `cyc.h` (delays in C), the lab's self-test |
 | `calib/` | the calibration programs and their checks |
 | `findings/` | a small repro for each compiler defect, and a status check |
@@ -35,6 +36,9 @@ Checks, each well under a minute:
     calib/check_two_writes.py        # six level 2 results, repeated in C
     calib/check_vsp_bug.py           # which of them damage memory when VICE emulates the VSP bug
     calib/check_surprise.py          # the search's scoring idea, on known data
+    blocks/check_position.py         # text from any character on: every pixel against a prediction
+    blocks/check_rows.py             # each text row normal, partial or removed: the same
+    blocks/check_channels.py         # does a safe VSP channel protect memory, in VICE's model of the fault?
     findings/check.py                # compiler defects
 
 Needs `oscar64`, `x64sc` 3.7.1 with the C64 ROMs, and Python 3 with numpy and Pillow. No X server.
@@ -44,6 +48,11 @@ Calibration, from the emulator: a stable raster interrupt, side borders without 
 screen.
 
 ![Three emulator frames](docs/img/calibration.png)
+
+Building blocks, from the emulator: text from the start; the same text 5 rows and 13 characters further on, without moving a byte;
+rows removed, and rows that keep their first columns from the row above.
+
+![Three emulator frames of the building blocks](docs/img/blocks.png)
 
 The search so far: one write per frame ([summary](results/level1-summary.md), [pictures](results/sheets/described_1.png)) and a
 write with its restore ([summary](results/level2-summary.md), [pictures](results/sheets/level2-described_1.png)). Compared with the known tricks,

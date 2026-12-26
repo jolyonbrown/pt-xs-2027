@@ -270,3 +270,32 @@ C64 unless an entry says so.
   routine uses, so by the catalogue alone P8 would have looked unlisted.
 - Our data correct the catalogue in three places, among them the cycle numbers of a VICE test program.
 - `docs/classification.md` names tricks. It must not be copied to a search agent that has to stay blind.
+
+### 31. Building blocks: P1, P4 and P8 as reusable C
+- Approved by Jolyon: blocks first, not a third search level. No artistic work; the pictures are random letters.
+- **`POSITION`** (P8 repeated, then P1): the text starts at any of 25 x 40 characters and 8 pixel lines, new every frame. Known as AGSP.
+  **`ROW_MODES`** (P4 and P8): each of 24 rows is normal, partial from any of 36 columns, or removed, new every frame. Both in `lab/include/blocks.h`.
+- **Checked against predictions, not by eye:** the checks draw the expected picture from the C64's memory and compare every pixel. All pictures
+  match, with an interrupted program that makes the entry jitter, all values and all nine pairs of neighbouring row kinds covered.
+- **P4 and P8 turned out to be the same two writes** with other delays, and P1 has the same shape. One function serves all three.
+- **The idea that made it cheap:** the first write may land anywhere in 5 cycles, and the shortest loop takes 5. So a slide of 0-4 cycles and a loop
+  reach every column. The obvious way, one slow read per possible cycle, needs 156 cycles, more than two lines.
+- **A gift from the chip:** the delay write stops the CPU, and it always comes back at cycle 55. So the code after P1 has the same timing for every column.
+- **Cost:** `POSITION` 47 raster lines of CPU time a frame, `ROW_MODES` 35% of the CPU with all 24 rows. The first can be shortened: most of it is waiting.
+- **The crash of P1 can be steered.** It depends on which YSCROLL bits the write changes (Akesson's VSP Lab; a note by Kodiak shows the extra write). In VICE's
+  model of the fault: safe channel 0 of 25 runs damaged, unsafe 31 of 31. On hardware the safe ones have to be found per machine, by a
+  test that itself damages memory. Akesson avoids every eighth byte for that; Oscar64 has no way to do so.
+- *Untested idea for the hardware session:* Akesson explains the fault by the address changing from $FF to $07. In bitmap mode the low bits come from the
+  video counter, so with a counter ending in 31 there might be no change and no fault. VICE cannot tell; its model does not look at the address.
+
+What went wrong:
+- **My channel check failed three times, and the block was never at fault.** VICE draws the safe channels anew at every reset, also after a crash, and I read
+  the wrong line of its log. What gave it away: exactly 342 damaged bytes on "safe" and "unsafe" channels alike.
+- **A prediction of mine was wrong:** a row that would begin in lines 248-250 stays blank, because line 247 is the last possible bad line. The block now uses the 24-row window.
+- **The compiler dropped two reads** in the middle of the new delay (F3, now with a smaller repro that needs only one index). It showed as a shift of a few cycles that changed with the parameter.
+- **The entry correction was wrong by 6 cycles** in one handler, because the compiler saved one byte more. After the next edit the two handlers had swapped constants. The build now
+  takes the number from the listing (F10), and refuses loops across a page (F8). My first test of that refusal could not fail: the padding did not move the loop.
+- **Changing parameters while they are on show** tore the picture as soon as the main program took longer than a frame. Both blocks now prepare the next set aside.
+- **The lab itself had a rare hang.** Linux can connect a socket to itself when the port called is in the range used for outgoing connections and nobody listens yet. Ours were. One run
+  hit it and then waited for ever. Ports now come from below that range, and a dead emulator is noticed.
+- Seven check scripts could not be started as the README says: not executable. Until now they had always been run through `python3`.

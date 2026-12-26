@@ -26,6 +26,10 @@ All evidence is from x64sc 3.7.1; nothing has run on a real C64. "Known" means t
 So P4 and P8 are safe *in VICE's model of the fault*. That is not a test on hardware. P1 needs one of the published workarounds, or testing on every machine it
 is meant to run on.
 
+**Later the same day:** the workaround is built in and tested in VICE's model (`blocks/check_channels.py`, eight emulated machines). The fault depends on which bits of YSCROLL
+the triggering write changes, the "channel" of Akesson's VSP Lab. With a safe channel 0 of 25 runs were damaged, with an unsafe one 31 of 31. Which channels are safe has to be found out
+on each real machine, and VICE's model also has machines with hardly any (one of the eight had only one).
+
 ## Everything else
 
 Numbers in the last column are catalogue entries (branch `catalogue`, not published).

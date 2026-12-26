@@ -52,6 +52,10 @@ __noinline void sync_timer(void)          // interrupts off, no badlines or spri
 #pragma align(sync_timer, 256)
 #endif
 
+// lab/run.py works it out from the registers the handler saves and defines ENTRY: write STABILISE(ENTRY).
+#ifndef ENTRY
+#define ENTRY 41
+#endif
 static volatile char cyc_copy_;
 // `latest` is the timer value at this point for the latest possible entry; it depends on the code
 // in front of it and is measured. Uses X and Y so that both are saved (findings, F2).

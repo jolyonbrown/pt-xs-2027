@@ -2,6 +2,7 @@
 """Checks the lab itself. Every check here exists because the lab once got it wrong or could
 have without anyone noticing (see NOTEBOOK.md)."""
 import os
+import re
 import subprocess
 import sys
 
@@ -51,6 +52,32 @@ def main():
     pairs = {(int(i), tuple(int(v) for v in c)) for i, c in zip(a.ravel(), im.reshape(-1, 3))}
     ok &= check("captured frame equals VICE's exit screenshot",
                 len(pairs) == len({p[0] for p in pairs}) == len({p[1] for p in pairs}), str(sorted(pairs)))
+    # the checks on compiled code must refuse what they are there for, and accept the rest
+    src = os.path.join(OUT, "lint.c")
+    refused, kept, wrong, waits = 0, 0, 0, range(8, 137, 16)
+    for w in waits:                     # a handler that starts a page; longer delays push its loop across the end
+        with open(src, "w") as f:
+            f.write('#include "cyc.h"\n__hwinterrupt void irq(void) { STABILISE(ENTRY); DELAY(%d); DELAY(%d); '
+                    'for (char i = 0; i < 9; i++) { *(vbyte *)0xd020 = i; DELAY(63); } }\n#pragma align(irq, 256)\n'
+                    'int main(void) { *(void **)0xfffe = irq; return 0; }\n' % (w, w))
+        prg = run.compile_c(src, OUT, allow_page_cross=True)[0]
+        with open(prg[:-4] + ".asm") as f:     # independent of the lint: the pages of the closing branch and its target
+            br = re.search(r"^([0-9a-f]{4}) : (?:[0-9a-f_]{2} ){3}BNE \$([0-9a-f]{4})", f.read().split("irq: ;")[1], re.M)
+        crosses = (int(br[1], 16) + 2) >> 8 != int(br[2], 16) >> 8
+        try:
+            run.compile_c(src, OUT)
+            kept += 1
+            wrong += crosses
+        except SystemExit as e:
+            refused += "F8" in str(e)
+            wrong += not crosses
+    ok &= check("a page-crossing loop is refused, others are not", refused >= 1 and kept >= 1 and refused + kept == len(waits) and not wrong,
+                f"{refused} refused, {kept} accepted")
+    try:
+        run.compile_c(src, OUT, defines=["ENTRY=40"], allow_page_cross=True)
+        ok &= check("a wrong STABILISE constant is refused", False)
+    except SystemExit as e:
+        ok &= check("a wrong STABILISE constant is refused", "should be STABILISE(41)" in str(e))
     ok &= check("chip is a 6569R3", vice.EXPECT_CHIP == "MOS6569R3")  # Session.close() raises if not
     sys.exit(0 if ok else 1)
 

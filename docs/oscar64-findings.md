@@ -7,7 +7,8 @@ Compilers compared: the release v1.32.273 (`oscar64-plain`), the NetHack port's 
 ## Verdict so far
 
 Both calibrations are plain C with **no inline assembly**: a stable raster interrupt and side borders open
-over 200 lines, including across bad lines. C was enough, but it was not *safe*: every step had to be
+over 200 lines, including across bad lines. So are the building blocks (`lab/include/blocks.h`), except for one empty
+`__asm` that holds no instruction (F9). C was enough, but it was not *safe*: every step had to be
 checked in the listing and the trace, because the compiler broke the timing without any warning.
 
 ## Compiler defects
@@ -17,6 +18,7 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F1 | A volatile read whose value is not used is deleted: `(void)*p;`, `*p;`, `s.a;` | all three | all three | `*p;` and `s.a;` still deleted, `(void)*p;` fixed | read into an unused local: `READ()` in `cyc.h` |
 | F2 | `__hwinterrupt` saves Y when the handler uses X and the reverse, destroying the interrupted program's register | wrong | fixed (commit 132) | fixed | for the release: use both registers in the handler; `lab/run.py` refuses any listing with the fault |
 | F3 | One of several indexed volatile reads through two live indices disappears | lost | lost | fixed | read the listing |
+| F3, second form | Four volatile reads through **one** index: the two in the middle disappear, if the index came from an ordinary variable (`findings/f3b_lost_reads_one_index.c`) | lost | lost | not tried | declare the variables volatile |
 
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
@@ -44,13 +46,21 @@ These are not bugs. They are what a cycle-exact dialect would need.
 | F6 | **Delays of 1, 2 or 5 cycles.** Volatile reads give 3 and 4 and their sums. There is no way to ask for a `NOP` | the code around has to absorb the difference |
 | F7 | **The stack pointer.** The classic double-interrupt method for a stable raster needs it | none: a timer-based method did the job |
 | F8 | **"This branch must not cross a page."** The compiler does not warn when it does, and a taken branch then costs a cycle more | a sync loop of 63 cycles instead of 62 in one new program, so it never found its position, while the same source was right in every program before. Solved without assembly: `#pragma align(sync_timer, 256)` in `cyc.h` |
+| F9 | **A counting loop as a delay.** `do { } while (--k);` has no effect, so it is deleted, as C allows. It is the only way to 5 cycles a round | one empty `__asm volatile { }` in the loop, which leaves exactly `DEY`, `BNE` |
+| F10 | **How long the interrupt entry takes.** The handler saves only what it uses, sometimes a zero-page byte too (6 cycles more), and that can change with any edit | the correction constant was wrong by 6 in one block, and swapped between two after an edit. `lab/run.py` now reads it from the listing and sets it (`STABILISE(ENTRY)`) |
+
+F8 is now also checked: `lab/run.py` refuses a program with a page-crossing branch in an interrupt handler or in a function it calls.
 
 The most useful feature to propose would be a timed block: no code moved in or out, and an error when it
 does not take the stated number of cycles.
 
 ## Inline assembly used
 
-None. (`grep -rn __asm calib lab` finds nothing.) Every future use gets a row here with its reason.
+| Where | What | Why |
+|---|---|---|
+| `ROUNDS` in `lab/include/blocks.h` | `__asm volatile { }`, no instruction | Keeps a 5-cycle delay loop from being deleted (F9). A volatile read in its place would make the round 8 or 9 cycles, too coarse to reach every cycle |
+
+Nothing else (`grep -rn __asm calib lab blocks`). Every future use gets a row here with its reason.
 Oscar64's own start-up code is assembly, as in every program it builds.
 
 ## How the timing is expressed in C
@@ -58,6 +68,8 @@ Oscar64's own start-up code is assembly, as in every program it builds.
 - **Delays:** volatile reads from zero page (3 cycles) and from an absolute address (4).
 - **A delay of 28 + t cycles:** seven reads `p_k[t]` whose base addresses end in `$FF - k`. Each takes one
   cycle more when the index crosses into the next page, that is, when t > k.
+- **A delay chosen at run time, to the cycle:** many tricks need two writes, the first anywhere in 5 cycles, the second exact. A slide of 0-4
+  cycles before the first and a 5-cycle loop between them reach every cycle.
 - **Finding the raster position without an interrupt:** sample `$D012` in a loop of 62 cycles. Each round
   samples one cycle earlier in the line, until the sample falls into the previous line's last cycle.
 - **Bad lines:** start the `STA $D016` at cycle 10. The VIC stops it before its third cycle, and its write
