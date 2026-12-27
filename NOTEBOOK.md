@@ -344,3 +344,9 @@ What went wrong, and what surprised me:
 - I first wrote that a call through a pointer is refused in interrupts. The repro compiled. It is refused only one level down. Writing the repro is what corrected the claim.
 - CPU time "247% free": a 16-bit counter had wrapped. Funny, on the same day as F14.
 - Sprites near the left end of the line are cut off or missing, because the VIC fetches them there. My prediction did not know that. I moved the sprites instead of modelling it.
+
+### 35. Which upstream commits fix F3, F12, F14 and F15
+- The NetHack session asked. Titles were poor evidence: "fix wrapping byte index in addressing" does not fix F14, and "more volatile checks" fixes F3 as well as F12. Building the commit before and after each one settled it.
+- Two small patches would repair F3, F12 and F15 in our build. F14, the worst one, needs a newer upstream or the workaround.
+- `git apply --check --3way` said all four patches apply. Actually applying them said otherwise.
+- My search script repeated one commit that does not compile until its time limit ran out: a loop without an exit for "no answer".

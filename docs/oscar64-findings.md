@@ -22,10 +22,20 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F11 | In an `__asm` block, `jmp label` (or `jsr`) goes to a global **function** of the same name if a file compiled earlier defines one. No message (`findings/f11_label_taken_by_function_*.c`) | wrong; a branch to that label in the same block goes wrong too | wrong; branches are right | wrong and silent for a `jmp` alone; an error (3027) if the block also branches to the label | give labels a prefix no function has |
 | F12 | Two volatile writes come out in the wrong order: `y = p; a = q; $D016 = a; $D011 = y;` writes `$D011` first (`findings/f12_volatile_writes_swapped.c`) | swapped | swapped | right | use the value as an index before the write, `KEEP()` in `frame/full.c`, which holds it in X or Y; and check the trace |
 | F14 | **A `char` index does not wrap.** In a loop, `w += 7; x = table[w];` becomes `LDA table+7,x`: for w above 248 it reads behind the table (`findings/f14_char_index_does_not_wrap.c`). At `-O2`; `-O1` is right | wrong | wrong | right | read first, then add |
-| F15 | A volatile variable that the program itself never writes is read as a constant (`findings/f15_volatile_never_written.c`) | constant | constant | read | write it once |
+| F15 | A volatile variable **with an initial value** that the program itself never writes is read as a constant; without one it is read (condition found by the NetHack session) (`findings/f15_volatile_never_written.c`) | constant | constant | read | write it once |
 
 **F14 is the dangerous one**: ordinary code, no message, and right until the index wraps. Here it put a wrong address into the jump to the next row after 20 pictures, and the C64 crashed. F12 matters to everybody who writes to
 hardware registers. All three were found while writing `frame/full.c` on 2026-12-27.
+
+**Which upstream commits fix them.** Found by building the commit before and the commit itself, on 2026-12-27, not from the titles:
+
+| | Fixed by | On our build |
+|---|---|---|
+| F3 (both forms), F12 | `75837e1` (2026-09-25) | applies, apart from a debug line |
+| F15 | `ea7248b` (2026-09-25) | applies, apart from a debug line |
+| F14 | `bb28015` with `9f534c1`, which makes it compile on Linux (2026-10-10) | **does not apply:** about 900 lines that build on other upstream changes |
+
+In a scratch copy of our build with the first two, F3, F12 and F15 are right and F14 is still wrong. That copy has not been through Oscar64's own tests, and the shared compiler is unchanged.
 
 **F11** was found by the NetHack session (its row 134, repro r125) and reproduced here on 2026-12-26. Nothing in this repository is affected: the only `__asm`
 is the empty one of F9. If the function is declared or defined earlier in the *same* file, all three compilers report a duplicate label (3023) instead.
