@@ -62,4 +62,11 @@ static volatile char cyc_copy_;
 #define STABILISE(latest) do { char t_ = TA_LO - (latest); cyc_copy_ = t_; char u_ = cyc_copy_; \
 	SLIDE1(t_,0); SLIDE1(u_,1); SLIDE1(t_,2); SLIDE1(u_,3); SLIDE1(t_,4); SLIDE1(u_,5); SLIDE1(t_,6); } while (0)
 
+// For frame/cpu_time.py: the main program does nothing but count. COUNT=2 does so with interrupts and screen off, to show what a round costs.
+#ifndef COUNT
+#define COUNT 0
+#endif
+__export volatile unsigned idle;
+#define COUNT_IDLE() do { if (COUNT == 2) { *(vbyte *)0xd01a = 0; *(vbyte *)0xd011 = 0x0b; *(vbyte *)0xd015 = 0; } if (COUNT) for (;;) idle++; } while (0)
+
 #endif

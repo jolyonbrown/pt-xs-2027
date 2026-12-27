@@ -12,6 +12,9 @@
 #define POS_W1 19
 #include "blocks.h"
 
+#ifndef MODES
+#define MODES 1                           // 0: ordinary rows only
+#endif
 #ifndef SEED
 #define SEED 1
 #endif
@@ -24,8 +27,8 @@ typedef void (*Unit)(void);
 
 // ---- what the interrupt works from -----------------------------------------------------------------------------
 __export volatile char v_open, v_shut, v_base, v_row, v_band, v_first, v_second, v_y, v_end;
-__export volatile char v_eight;          // always 8, but the compiler must not know (findings, F12)
-// JMP to the next unit. A call through a pointer is not allowed in an interrupt (findings, F13) and would take 14 cycles more. The compiler warns that it cannot
+__export volatile char v_eight;          // always 8, but the compiler must not know
+// JMP to the next unit. A call through a pointer is refused in what an interrupt calls (findings, F13) and would take 14 cycles more. The compiler warns that it cannot
 // see what the units use; they use no zero page, which check_full.py makes sure of.
 __export volatile char hop[3];
 __export volatile char v_more;
@@ -117,6 +120,7 @@ part_13, part_14, part_15, part_16, part_17, part_18, part_19, part_20, part_21,
 part_25, part_26, part_27, part_28, part_29, part_30, part_31, part_32, part_33, part_34, part_35, part_36,
 unit_drop };
 #define DROPPED 37
+char kind_lo[38], kind_hi[38];            // the same addresses as bytes: much quicker to look up
 
 __noinline void rows(void)
 {
@@ -158,6 +162,7 @@ __hwinterrupt void irq(void)
 // ---- the main program: the next picture ------------------------------------------------------------------------
 __export char mode[25], shown[64];        // shown: for the check
 char static_band[8][24], static_y[8][24]; // for unit k at each fine position
+char wave[256];                           // kind of row: partial 1..36, then dropped, then ordinary
 char sine[256];                           // 0..255
 char xlo[256], xhi[256];                  // sprite positions, 0..382. Above 392 a sprite shows a line lower, and near its own fetch (from 418 on) in part or not at all
 unsigned t = SEED * 97;
@@ -170,6 +175,7 @@ void tables(void)
 		if (v > 127) v = 127;
 		sine[i] = 128 + v; sine[i + 128] = 128 - v;
 	}
+	for (unsigned i = 0; i < 256; i++) { char m = MODES ? sine[i] >> 2 : 0; wave[i] = m > 48 ? 0 : m > 36 ? DROPPED : m; }
 	for (unsigned i = 0; i < 256; i++) { unsigned x = sine[i] + (sine[i] >> 1); xlo[i] = x; xhi[i] = x >> 8; }
 	for (char f = 0; f < 8; f++)
 		for (char k = 1; k < 24; k++) {
@@ -180,12 +186,10 @@ void tables(void)
 			static_band[f][k] = b;
 			static_y[f][k] = a < BANDS - 1 ? BAND_Y + 21 * (a + 1) : BAND_Y;
 		}
+	for (char m = 0; m < 38; m++) { unsigned a = (unsigned)kinds[m]; kind_lo[m] = a; kind_hi[m] = a >> 8; }
 	for (char c = 0; c < 8; c++) endline[c] = c <= 2 ? 0x13 : 0x1b;       // written in line 252 - c. YSCROLL 3: no line from 244 to 250 is a bad line
 }
 
-#ifndef MODES
-#define MODES 1
-#endif
 void prepare(void)
 {
 	char s = t, sx = sine[s], sy = sine[(char)(s * 2 + 64)];
@@ -201,12 +205,10 @@ void prepare(void)
 	char i = set + 1, bs = set >> 1, w = s;
 	shown[set] = n;
 	for (char k = 1; k < n; k++, i++) {
-		w += 7;
-		char m = MODES ? sine[w] >> 2 : 0;               // 0..63: partial 1..36, then dropped, then ordinary
-		if (m > 48) m = 0; else if (m > 36) m = DROPPED;
+		char m = wave[w];
+		w += 7;                           // after the read: `w += 7; wave[w]` reads past the end of the table instead of wrapping (findings, F14)
 		shown[i] = m;
-		unsigned a = (unsigned)kinds[m];
-		u.lo[i] = a; u.hi[i] = a >> 8; u.band[i] = bs + sb[k]; u.y[i] = yy[k];
+		u.lo[i] = kind_lo[m]; u.hi[i] = kind_hi[m]; u.band[i] = bs + sb[k]; u.y[i] = yy[k];
 		if (m == DROPPED) { uv.first[i + 1] = none; uv.second[i + 1] = after ? none : base_new; after = false; }
 		else { uv.first[i + 1] = below; uv.second[i + 1] = base_new; after = m != 0; }
 	}
@@ -225,7 +227,6 @@ void prepare(void)
 	pos_ready = true;
 }
 
-__export volatile unsigned idle;          // rounds of the main program's waiting loop
 int main(void)
 {
 	BY(0xdc0d) = 0x7f; BY(0xdd0d) = 0x7f;
@@ -243,7 +244,7 @@ int main(void)
 	for (char i = 0; i < 8; i++) ((char *)0x07f8)[i] = 13;
 	BY(0xd017) = 0; BY(0xd01d) = 0; BY(0xd01b) = 0; BY(0xd01c) = 0;
 	for (char i = 4; i < 8; i++) ((vbyte *)0xd027)[i] = 6 + i;
-	v_eight = 8; hop[0] = 0x4c;
+	v_eight = 8; hop[0] = 0x4c;            // written here, or the compiler takes a volatile variable for a constant (findings, F15)
 	tables();
 	prepare();
 	take();
@@ -258,6 +259,11 @@ int main(void)
 	vic.raster = POS_LINE;
 	vic.intr_ctrl = 0xff;
 	vic.intr_enable = 1;
+#if COUNT == 3                            // for cpu_time.py: how long does prepare() take?
+	vic.intr_enable = 0; vic.ctrl1 = 0x0b; vic.spr_enable = 0;
+	for (;;) { prepare(); idle++; }
+#endif
+	COUNT_IDLE();
 	for (;;) {
 		while (pos_ready) idle++;
 		prepare();

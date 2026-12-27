@@ -101,4 +101,6 @@ if __name__ == '__main__':
     sets = {x for r in res for x in r['seen']}
     modes = {m for x in sets for m in x[4:]}; pairs = {(kind(p), kind(q)) for x in sets for p, q in zip(x[4:], x[5:])}
     print(f'{len(sets)} different pictures; chars {len({x[1] for x in sets})} of 40, fine {len({x[2] for x in sets})} of 8, xscroll {len({x[3] for x in sets})} of 8, row modes {len(modes)} of 38, neighbours {len(pairs)} of 9')
+    c = job(1, 12, ('ZERO_W=4',))                          # control: one cycle later into the rows where fine = 0
+    print(f"control, rows one cycle late where fine = 0: {len(c['bad'])} of 12 pictures wrong, openings by cycle {dict(c['opens'])}"); ok &= bool(c['bad'])
     print('PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

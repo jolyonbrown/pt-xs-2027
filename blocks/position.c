@@ -71,6 +71,7 @@ int main(void)
 	vic.raster = POS_LINE;
 	vic.intr_ctrl = 0xff;
 	vic.intr_enable = 1;
+	COUNT_IDLE();
 	char last = frames, i = 0;
 	for (;;) {
 		i += 3;

@@ -20,6 +20,12 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F3 | One of several indexed volatile reads through two live indices disappears | lost | lost | fixed | read the listing |
 | F3, second form | Four volatile reads through **one** index: the two in the middle disappear, if the index came from an ordinary variable (`findings/f3b_lost_reads_one_index.c`) | lost | lost | fixed | declare the variables volatile |
 | F11 | In an `__asm` block, `jmp label` (or `jsr`) goes to a global **function** of the same name if a file compiled earlier defines one. No message (`findings/f11_label_taken_by_function_*.c`) | wrong; a branch to that label in the same block goes wrong too | wrong; branches are right | wrong and silent for a `jmp` alone; an error (3027) if the block also branches to the label | give labels a prefix no function has |
+| F12 | Two volatile writes come out in the wrong order: `y = p; a = q; $D016 = a; $D011 = y;` writes `$D011` first (`findings/f12_volatile_writes_swapped.c`) | swapped | swapped | right | use the value as an index before the write, `KEEP()` in `frame/full.c`, which holds it in X or Y; and check the trace |
+| F14 | **A `char` index does not wrap.** In a loop, `w += 7; x = table[w];` becomes `LDA table+7,x`: for w above 248 it reads behind the table (`findings/f14_char_index_does_not_wrap.c`). At `-O2`; `-O1` is right | wrong | wrong | right | read first, then add |
+| F15 | A volatile variable that the program itself never writes is read as a constant (`findings/f15_volatile_never_written.c`) | constant | constant | read | write it once |
+
+**F14 is the dangerous one**: ordinary code, no message, and right until the index wraps. Here it put a wrong address into the jump to the next row after 20 pictures, and the C64 crashed. F12 matters to everybody who writes to
+hardware registers. All three were found while writing `frame/full.c` on 2026-12-27.
 
 **F11** was found by the NetHack session (its row 134, repro r125) and reproduced here on 2026-12-26. Nothing in this repository is affected: the only `__asm`
 is the empty one of F9. If the function is declared or defined earlier in the *same* file, all three compilers report a duplicate label (3023) instead.
@@ -27,7 +33,7 @@ is the empty one of F9. If the function is declared or defined earlier in the *s
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
-**Candidates for upstream:** what is left of F1, and F11. F2 and F3 are fixed there already. In our own
+**Candidates for upstream:** what is left of F1, and F11. F2, F3, F12, F14 and F15 are fixed there already. In our own
 build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that
 they also come out right with the release. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.
@@ -51,6 +57,7 @@ These are not bugs. They are what a cycle-exact dialect would need.
 | F7 | **The stack pointer.** The classic double-interrupt method for a stable raster needs it | none: a timer-based method did the job |
 | F8 | **"This branch must not cross a page."** The compiler does not warn when it does, and a taken branch then costs a cycle more | a sync loop of 63 cycles instead of 62 in one new program, so it never found its position, while the same source was right in every program before. Solved without assembly: `#pragma align(sync_timer, 256)` in `cyc.h` |
 | F9 | **A counting loop as a delay.** `do { } while (--k);` has no effect, so it is deleted, as C allows. It is the only way to 5 cycles a round | one empty `__asm volatile { }` in the loop, which leaves exactly `DEY`, `BNE` |
+| F13 | **Calling one of several functions from an interrupt.** A call through a pointer is refused in a function that an interrupt calls (error 3035), all three compilers; in the interrupt itself it works, with a warning, and takes 29 cycles | none in the end: a `JMP` kept in a `char` array and called as a function, `((Fn)hop)()`, takes 15. Nobody saves the zero page for the target, so `units.py` checks that none is used |
 | F10 | **How long the interrupt entry takes.** The handler saves only what it uses, sometimes a zero-page byte too (6 cycles more), and that can change with any edit | the correction constant was wrong by 6 in one block, and swapped between two after an edit. `lab/run.py` now reads it from the listing and sets it (`STABILISE(ENTRY)`) |
 
 F8 is now also checked: `lab/run.py` refuses a program with a page-crossing branch in an interrupt handler or in a function it calls.

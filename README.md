@@ -16,6 +16,7 @@ Results land in `build/side_border/`: `frame_NNN.png` (504x312, borders and blan
 | `results/level1-summary.md`, `SEARCHLOG.md` | the first search level: results, and the search agent's own log |
 | `results/level2-summary.md` | the second search level: a write and its restore |
 | `docs/combination-plan.md`, `results/combination-summary.md` | the combination search: which effects fit in one frame, and what they do to each other |
+| `frame/`, `results/full-frame.md` | everything in one frame, in C: does it fit, does it hold up in motion, what CPU time is left |
 | `docs/classification.md` | what the search found, compared with the known tricks |
 | `search/` | the search harness, scorer and checks |
 | `combo/` | the combination search: a scheduler that places a frame's writes around the cycles the VIC takes, its runner and checks |
@@ -43,6 +44,8 @@ Checks, each well under a minute:
     blocks/check_both.py             # both blocks in one frame
     combo/check.py                   # is the combination search measuring what it says?
     combo/sideborder.py              # sprites beside a side border that stays open through a bad line
+    frame/check_full.py              # the whole frame with everything in it, every pixel
+    frame/cpu_time.py                # CPU time left
     blocks/check_channels.py         # does a safe VSP channel protect memory, in VICE's model of the fault?
     findings/check.py                # compiler defects
 
@@ -68,3 +71,9 @@ The combination search put the blocks, sprites, open borders and extra register 
 but a table of what fits together.
 
 ![Four frames of the combination search](docs/img/combination.png)
+
+## Everything in one frame
+
+Scrolling, partial and dropped rows, open borders and 36 sprites, all moving, in C ([results](results/full-frame.md)). Emulator only.
+
+![The frame in motion](docs/img/full-frame.gif)

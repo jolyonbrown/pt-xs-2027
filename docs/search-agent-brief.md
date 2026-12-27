@@ -7,7 +7,7 @@ record any change, with the reason, before running it.
 **You may read:** this repository as checked out for you, `build/blind/vic-ii-hardware.txt`, VICE's own
 manual, and Oscar64's manual.
 
-**You must not read:** `quarantine/`, `docs/classification.md`, `NOTEBOOK.md` from entry 28 on, `lab/include/blocks.h`, `blocks/`, `combo/`, `docs/combination-plan.md`, `results/combination-*`, or anything else derived from the catalogue; Codebase64, CSDb, c64demo.com,
+**You must not read:** `quarantine/`, `docs/classification.md`, `NOTEBOOK.md` from entry 28 on, `lab/include/blocks.h`, `blocks/`, `combo/`, `frame/`, `results/full-frame.md`, `docs/combination-plan.md`, `results/combination-*`, or anything else derived from the catalogue; Codebase64, CSDb, c64demo.com,
 fairlight.to, theoasisbbs.com or any other demoscene material; section 3.14 of Bauer's article; VICE's test
 programs. Do not search the web for effects.
 

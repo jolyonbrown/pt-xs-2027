@@ -60,6 +60,7 @@ int main(void)
 	vic.intr_ctrl = 0xff;
 	vic.intr_enable = 1;
 	vic.ctrl1 = 0x1b;
+	COUNT_IDLE();
 	char i = 0;
 	for (;;) {
 		i += 3;

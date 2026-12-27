@@ -330,3 +330,17 @@ What went wrong, and what surprised me:
   upstream main still does it, silently for a `jmp` alone, with an error if the block also branches to the label.
 - We have no labels in `__asm`, so nothing here changes. For the demo: prefix every label.
 - My first attempt did not show the fault, because my second file declared the function and the compiler then reports a duplicate label. The dangerous case is the function the file knows nothing about.
+
+### 34. Everything in one frame, in C
+- Jolyon asked for the test program: both blocks, open borders, moving sprites. It works, and every pixel of 180 pictures is as predicted (`results/full-frame.md`). The first bet holds for the hardest frame we know how to ask for, **in the emulator**.
+- **The question I was most afraid of took one compile.** Whether the compiler can keep both values in registers through a bad line: it can, and it writes what a person would.
+- **CPU time is the real limit now**: 32% left, nearly all of it used to prepare the next picture.
+- The design decision that made it possible: fetch the sprites in *every* line. Then no line is special. The price is that they cannot move freely up and down.
+
+What went wrong, and what surprised me:
+- **Three more compiler faults (F12, F14, F15), all fixed on upstream main.** F14 is the worst so far: `w += 7; table[w]` does not wrap. The program ran 20 pictures and crashed, after an edit that only made it faster. The version before had the same loop
+  over a different table and passed the check, because the check compared the picture with the values the program had really used.
+- **Green chequers where there should have been black.** The three blank columns of a partial row take their colour from the next opcode. In the old block that was `RTS`, now it was `LDA`. I had written that rule down myself, the day before.
+- I first wrote that a call through a pointer is refused in interrupts. The repro compiled. It is refused only one level down. Writing the repro is what corrected the claim.
+- CPU time "247% free": a 16-bit counter had wrapped. Funny, on the same day as F14.
+- Sprites near the left end of the line are cut off or missing, because the VIC fetches them there. My prediction did not know that. I moved the sprites instead of modelling it.
