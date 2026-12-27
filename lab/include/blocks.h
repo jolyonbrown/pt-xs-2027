@@ -81,8 +81,12 @@ void position_set(char rows, char chars, char fine, char channel)
 // One write a line, at the same cycle. A loop must not straddle a page (findings, F8); lab/run.py checks that.
 __noinline void pos_crunch(void) { for (char i = 0; i < POS_ROWS; i++) { DELAY(63 - 15); vic.ctrl1 = pos.crunch[i]; } }
 #pragma align(pos_crunch, 128)
+#ifndef POS_STOLEN
+#define POS_EARLY 0                       // with stolen cycles the write must come earlier in the loop
+#define POS_STOLEN 0                      // cycles that sprites take from each line from 73 on (sprites 4-7: 11). None may be fetched in lines 44-72
+#endif
 // Ends in line 73 + fine, so that the next interrupt can come from line 77 + fine on.
-__noinline void pos_tail(void) { for (char i = 0; i < pos.fine; i++) { DELAY(63 - 17); vic.ctrl1 = pos.tail[i + 1]; } }
+__noinline void pos_tail(void) { for (char i = 0; i < pos.fine; i++) { DELAY(63 - 17 - POS_STOLEN - POS_EARLY); vic.ctrl1 = pos.tail[i + 1]; if (POS_EARLY) DELAY(POS_EARLY); } }
 #pragma align(pos_tail, 128)
 
 void pos_take(void)
