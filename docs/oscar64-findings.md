@@ -23,6 +23,7 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F12 | Two volatile writes come out in the wrong order: `y = p; a = q; $D016 = a; $D011 = y;` writes `$D011` first (`findings/f12_volatile_writes_swapped.c`) | swapped | swapped | right | use the value as an index before the write, `KEEP()` in `frame/full.c`, which holds it in X or Y; and check the trace |
 | F14 | **A `char` index does not wrap.** In a loop, `w += 7; x = table[w];` becomes `LDA table+7,x`: for w above 248 it reads behind the table (`findings/f14_char_index_does_not_wrap.c`). At `-O2`; `-O1` is right | wrong | wrong | right | read first, then add |
 | F15 | A volatile variable **with an initial value** that the program itself never writes is read as a constant; without one it is read (condition found by the NetHack session) (`findings/f15_volatile_never_written.c`) | constant | constant | read | write it once |
+| F16 | **A branch on a carry that a loop has changed** (found by the NetHack session). At `-Os`, a `switch` case that ends in a loop (`CPY #imm`, `BNE`) can rejoin the common code with a `BCC`, as if the carry were still clear. It is always set there, so the case runs into the next one. Only at `-Os`; `-O0` to `-O3` are right. We build at `-O2`, and `findings/carry_scan.py` finds the shape in none of our programs | wrong | wrong | wrong (c592e662, tested by the NetHack session) | do not use `-Os`, or scan every build |
 
 **F14 is the dangerous one**: ordinary code, no message, and right until the index wraps. Here it put a wrong address into the jump to the next row after 20 pictures, and the C64 crashed. F12 matters to everybody who writes to
 hardware registers. All three were found while writing `frame/full.c` on 2026-12-27.
@@ -43,7 +44,7 @@ is the empty one of F9. If the function is declared or defined earlier in the *s
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
-**Candidates for upstream:** what is left of F1, and F11. F2, F3, F12, F14 and F15 are fixed there already. In our own
+**Candidates for upstream:** what is left of F1, F11, and F16. F2, F3, F12, F14 and F15 are fixed there already. In our own
 build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that
 they also come out right with the release. One shared compiler, not a separate one for the demo.
 Nothing has been sent, in line with the standing decision to hold upstream contributions.

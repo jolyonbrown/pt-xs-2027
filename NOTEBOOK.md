@@ -350,3 +350,9 @@ What went wrong, and what surprised me:
 - Two small patches would repair F3, F12 and F15 in our build. F14, the worst one, needs a newer upstream or the workaround.
 - `git apply --check --3way` said all four patches apply. Actually applying them said otherwise.
 - My search script repeated one commit that does not compile until its time limit ran out: a loop without an exit for "no answer".
+
+### 36. A wrong branch at -Os (F16): does it touch us?
+- The NetHack session found it: a `BCC` that counts on a clear carry, after a loop that always sets it. Its small test program gives the wrong result at `-Os` and the right one at `-O0` to `-O3`, with our build and with the release (run here in Oscar64's own emulation).
+- We build at `-O2`, so it should not touch us. Checked anyway: 506 programs, 359 different, 1,244 loops of this kind, none with the faulty branch. The control, the test program at `-Os`, is found.
+- Scope of that check: it finds this one shape only, and it stops at the first jump or other branch after the loop. It says nothing about other carry mistakes.
+- For later: `-Os` is tempting when memory gets tight. Any `-Os` build has to go through `findings/carry_scan.py`.
