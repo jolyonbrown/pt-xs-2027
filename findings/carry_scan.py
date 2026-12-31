@@ -12,8 +12,10 @@ def scan(d):
     for i in range(2,len(d)-4):
         if d[i] in (0xc9,0xe0,0xc0) and d[i+2] in (0xd0,0x90) and d[i+3]>=0x80:
             loops+=1; j=i+4
-            while j<len(d) and d[j] in LEN: j+=LEN[d[j]]
-            if j<len(d) and d[j]==0x90: hits.append((hex(base+i-2),hex(base+j-2)))
+            been=set()
+            while 2<=j<len(d)-2 and j not in been and (d[j] in LEN or d[j]==0x4c):      # a JMP is followed to its target
+                been.add(j); j=(d[j+1]|d[j+2]<<8)-base+2 if d[j]==0x4c else j+LEN[d[j]]
+            if 2<=j<len(d) and d[j]==0x90: hits.append((hex(base+i-2),hex(base+j-2)))
     return loops,hits
 seen={}; n=0
 for root in sys.argv[1:] or ["build"]:

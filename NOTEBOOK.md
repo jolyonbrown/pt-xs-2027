@@ -354,5 +354,9 @@ What went wrong, and what surprised me:
 ### 36. A wrong branch at -Os (F16): does it touch us?
 - The NetHack session found it: a `BCC` that counts on a clear carry, after a loop that always sets it. Its small test program gives the wrong result at `-Os` and the right one at `-O0` to `-O3`, with our build and with the release (run here in Oscar64's own emulation).
 - We build at `-O2`, so it should not touch us. Checked anyway: 506 programs, 359 different, 1,244 loops of this kind, none with the faulty branch. The control, the test program at `-Os`, is found.
-- Scope of that check: it finds this one shape only, and it stops at the first jump or other branch after the loop. It says nothing about other carry mistakes.
+- Scope of that check: it finds this one shape only, and it stops at the first jump or other branch after the loop (jumps are followed since entry 37). It says nothing about other carry mistakes.
 - For later: `-Os` is tempting when memory gets tight. Any `-Os` build has to go through `findings/carry_scan.py`.
+
+### 37. F16: the cause
+- The NetHack session found it the same day: the pass that turns stores into a loop forgets to record the changed carry when something follows the loop. The source confirms it, and also that the pass only runs at `-Os`. So `-O2` is safe by design, not by luck.
+- The scan now follows a `JMP` after the loop as well. Again none of our 359 different programs has the shape; a hand-made program with a `JMP` in between is found.

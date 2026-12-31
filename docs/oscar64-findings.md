@@ -44,6 +44,11 @@ is the empty one of F9. If the function is declared or defined earlier in the *s
 **F2, cause:** `CollectZeroPageSet()` is declared with `(..., xreg, yreg, ...)` and the interrupt code
 passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the right code for the repro.
 
+**F16, cause** (found by the NetHack session; the condition and the `-Os` gate checked in the source here): `NativeCodeBasicBlock::BlockSizeCopyReduction()`
+turns a run of stores into a loop, but records the changed carry only if the loop is the last thing in its block. With one more instruction behind it, the
+old "carry is clear" stays, and the closing jump is written as a `BCC`. The function only does this at `-Os`. That session has a fix of 9 lines and
+reports that it passes Oscar64's own tests on upstream main; it was not tested here and is not in our build.
+
 **Candidates for upstream:** what is left of F1, F11, and F16. F2, F3, F12, F14 and F15 are fixed there already. In our own
 build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that
 they also come out right with the release. One shared compiler, not a separate one for the demo.
