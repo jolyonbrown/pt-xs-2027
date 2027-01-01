@@ -1,7 +1,7 @@
 # What Oscar64 could and could not do for cycle-exact C
 
 Compilers compared: the release v1.32.273 (`oscar64-plain`), the NetHack port's patched build
-(`oscar64`, 132 commits on that release since 2026-12-25; the one we use), and upstream `main` at 767a772
+(`oscar64`, 132 commits on that release since 2026-12-25, 133 since 2027-01-01; the one we use), and upstream `main` at 767a772
 (2026-12-24, built that day). Repros: `findings/*.c`. Status of all of them: `findings/check.py`.
 
 ## Verdict so far
@@ -23,7 +23,7 @@ checked in the listing and the trace, because the compiler broke the timing with
 | F12 | Two volatile writes come out in the wrong order: `y = p; a = q; $D016 = a; $D011 = y;` writes `$D011` first (`findings/f12_volatile_writes_swapped.c`) | swapped | swapped | right | use the value as an index before the write, `KEEP()` in `frame/full.c`, which holds it in X or Y; and check the trace |
 | F14 | **A `char` index does not wrap.** In a loop, `w += 7; x = table[w];` becomes `LDA table+7,x`: for w above 248 it reads behind the table (`findings/f14_char_index_does_not_wrap.c`). At `-O2`; `-O1` is right | wrong | wrong | right | read first, then add |
 | F15 | A volatile variable **with an initial value** that the program itself never writes is read as a constant; without one it is read (condition found by the NetHack session) (`findings/f15_volatile_never_written.c`) | constant | constant | read | write it once |
-| F16 | **A branch on a carry that a loop has changed** (found by the NetHack session). At `-Os`, a `switch` case that ends in a loop (`CPY #imm`, `BNE`) can rejoin the common code with a `BCC`, as if the carry were still clear. It is always set there, so the case runs into the next one. Only at `-Os`; `-O0` to `-O3` are right. We build at `-O2`, and `findings/carry_scan.py` finds the shape in none of our programs | wrong | wrong | wrong (c592e662, tested by the NetHack session) | do not use `-Os`, or scan every build |
+| F16 | **A branch on a carry that a loop has changed** (found by the NetHack session). At `-Os`, a `switch` case that ends in a loop (`CPY #imm`, `BNE`) can rejoin the common code with a `BCC`, as if the carry were still clear. It is always set there, so the case runs into the next one. Only at `-Os`; `-O0` to `-O3` are right. We build at `-O2`, and `findings/carry_scan.py` finds the shape in none of our programs | wrong | fixed (commit 133) | wrong (c592e662, tested by the NetHack session) | for the release: do not use `-Os`, or scan every build |
 
 **F14 is the dangerous one**: ordinary code, no message, and right until the index wraps. Here it put a wrong address into the jump to the next row after 20 pictures, and the C64 crashed. F12 matters to everybody who writes to
 hardware registers. All three were found while writing `frame/full.c` on 2026-12-27.
@@ -46,8 +46,8 @@ passes `(..., yreg, xreg, ...)`. Swapping them back in a scratch build gave the 
 
 **F16, cause** (found by the NetHack session; the condition and the `-Os` gate checked in the source here): `NativeCodeBasicBlock::BlockSizeCopyReduction()`
 turns a run of stores into a loop, but records the changed carry only if the loop is the last thing in its block. With one more instruction behind it, the
-old "carry is clear" stays, and the closing jump is written as a `BCC`. The function only does this at `-Os`. That session has a fix of 9 lines and
-reports that it passes Oscar64's own tests on upstream main; it was not tested here and is not in our build.
+old "carry is clear" stays, and the closing jump is written as a `BCC`. The function only does this at `-Os`. That session's fix of 9 lines
+is in our build since 2027-01-01 (commit 133, approved by Jolyon). Here the test program is right with it at `-Os`, and our own programs come out byte for byte the same as before.
 
 **Candidates for upstream:** what is left of F1, F11, and F16. F2, F3, F12, F14 and F15 are fixed there already. In our own
 build F2 was backported on 2026-12-25 with Jolyon's approval. The programs here keep using both registers, so that

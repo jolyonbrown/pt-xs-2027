@@ -360,3 +360,10 @@ What went wrong, and what surprised me:
 ### 37. F16: the cause
 - The NetHack session found it the same day: the pass that turns stores into a loop forgets to record the changed carry when something follows the loop. The source confirms it, and also that the pass only runs at `-Os`. So `-O2` is safe by design, not by luck.
 - The scan now follows a `JMP` after the loop as well. Again none of our 359 different programs has the shape; a hand-made program with a `JMP` in between is found.
+
+### 38. The shared compiler gets the F16 fix (commit 133): nothing changes for us
+- Jolyon approved the fix for the shared compiler. The test program is now right at `-Os`; with the release it is still wrong.
+- Same sources, old and new compiler: all 14 C programs give identical output at `-O1`, `-O2`, `-O3` and `-Os`.
+- All demo checks were run again with the new compiler and pass: self test, calibrations, building blocks, and the full frame with 180 pictures and 38 counted units. They rebuilt 248 programs; 244 were identical to the old files.
+- The other 4 were a false alarm: those files were older than their sources. Built again with the old compiler they are identical too. Comparing with files left in `build/` tests two things at once, the compiler and the age of the file.
+- For later: `-Os` is now usable as far as F16 goes. None of our timed code has been tried at `-Os`.
